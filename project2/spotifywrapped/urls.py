@@ -1,0 +1,10 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    # path("account/<str:username>/", views.account_user, name="account"),
+    path("spotify-connect", views.spotify_login, name="spotify-login"),
+    path("spotify-callback", views.spotify_callback, name="spotify-callback"),
+]

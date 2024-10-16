@@ -1,0 +1,15 @@
+<!--prettier-ignore-->
+{% extends "main.html" %} 
+{% load static %}
+
+<!--prettier-ignore-->
+{% block content %}
+
+<div class="container-lg h-100 d-flex flex-column justify-content-center align-items-center gap-5">
+    <h1>Spotify wrapped thing</h1>
+    <div class="">
+        <a href="{% url 'spotify-login' %}" class="btn btn-success btn-lg">Connect Spotify</a>
+        {% comment %} <button class="btn btn-success btn-lg">Connect Spotify</div> {% endcomment %}
+</div>
+
+{% endblock %}

@@ -11,6 +11,9 @@
             integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
             crossorigin="anonymous"
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap" rel="stylesheet" />
 
         <!-- prettier-ignore -->
         {% block scripts %} 
@@ -23,7 +26,7 @@
         {% endblock %}
     </head>
     <body data-bs-theme="dark">
-        <div class="position-relative" style="max-width: 100vw; max-height: calc(100vh-15px)">
+        <div class="position-relative" style="max-width: 100vw; max-height: 100vh; font-family: Gabarito, sans-serif">
             {% block content %} {% endblock %}
         </div>
     </body>
