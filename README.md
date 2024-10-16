@@ -13,6 +13,8 @@ cd project2/server
 python -m pip install -r requirements.txt
 ```
 
+create a .env file and paste the creds colin sent on discord
+
 ### how to run
 
 -   open 2 terminals
