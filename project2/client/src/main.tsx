@@ -2,6 +2,8 @@ import * as DjangoBridge from "@django-bridge/react";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
+import { MantineProvider } from "@mantine/core";
+import "@mantine/core/styles.css";
 import FieldDef from "./adapters/Field";
 import FormDef from "./adapters/Form";
 import ServerRenderedFieldDef from "./adapters/ServerRenderedField";
@@ -30,6 +32,8 @@ const initialResponse = JSON.parse(document.getElementById("initial-response")!.
 
 ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
-        <DjangoBridge.App config={config} initialResponse={initialResponse} />
+        <MantineProvider>
+            <DjangoBridge.App config={config} initialResponse={initialResponse} />
+        </MantineProvider>
     </React.StrictMode>
 );

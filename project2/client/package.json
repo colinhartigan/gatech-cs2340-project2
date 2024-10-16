@@ -11,8 +11,28 @@
   },
   "dependencies": {
     "@django-bridge/react": "^0.3.0",
+    "@mantine/carousel": "^7.13.2",
+    "@mantine/charts": "^7.13.2",
+    "@mantine/code-highlight": "^7.13.2",
+    "@mantine/core": "^7.13.2",
+    "@mantine/dates": "^7.13.2",
+    "@mantine/dropzone": "^7.13.2",
+    "@mantine/form": "^7.13.2",
+    "@mantine/hooks": "^7.13.2",
+    "@mantine/modals": "^7.13.2",
+    "@mantine/notifications": "^7.13.2",
+    "@mantine/nprogress": "^7.13.2",
+    "@mantine/spotlight": "^7.13.2",
+    "@mantine/tiptap": "^7.13.2",
+    "@tiptap/extension-link": "^2.8.0",
+    "@tiptap/pm": "^2.8.0",
+    "@tiptap/react": "^2.8.0",
+    "@tiptap/starter-kit": "^2.8.0",
+    "dayjs": "^1.11.13",
+    "embla-carousel-react": "^7.1.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "recharts": "^2.13.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.43",
@@ -23,6 +43,9 @@
     "eslint": "^8.55.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
+    "postcss": "^8.4.47",
+    "postcss-preset-mantine": "^1.17.0",
+    "postcss-simple-vars": "^7.0.1",
     "typescript": "^5.2.2",
     "vite": "^5.0.8"
   }
