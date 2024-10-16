@@ -2,7 +2,7 @@ import * as DjangoBridge from "@django-bridge/react";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import { MantineProvider } from "@mantine/core";
+import { createTheme, MantineProvider } from "@mantine/core";
 import "@mantine/core/styles.css";
 import FieldDef from "./adapters/Field";
 import FormDef from "./adapters/Form";
@@ -10,12 +10,12 @@ import ServerRenderedFieldDef from "./adapters/ServerRenderedField";
 import SelectDef from "./adapters/widgets/Select";
 import TextInputDef from "./adapters/widgets/TextInput";
 import { CSRFTokenContext } from "./contexts";
-import HomeView from "./views/Home";
+import LandingView from "./views/Landing/Home";
 
 const config = new DjangoBridge.Config();
 
 // Add your views here
-config.addView("landing_page", HomeView);
+config.addView("landing_page", LandingView);
 
 // Add your context providers here
 config.addContextProvider("csrf_token", CSRFTokenContext);
@@ -27,12 +27,28 @@ config.addAdapter("forms.ServerRenderedField", ServerRenderedFieldDef);
 config.addAdapter("forms.TextInput", TextInputDef);
 config.addAdapter("forms.Select", SelectDef);
 
-const rootElement = document.getElementById("root")!;
+const theme = createTheme({
+    /** Put your mantine theme override here */
+    primaryColor: "green",
+    primaryShade: 5,
+    fontFamily: "Gabarito, sans-serif",
+    autoContrast: true,
+});
+
+const rootElement = document.getElementById("root");
 const initialResponse = JSON.parse(document.getElementById("initial-response")!.textContent!);
 
-ReactDOM.createRoot(rootElement).render(
+ReactDOM.createRoot(rootElement!).render(
     <React.StrictMode>
-        <MantineProvider>
+        <head>
+            <link rel='preconnect' href='https://fonts.googleapis.com' />
+            <link rel='preconnect' href='https://fonts.gstatic.com' />
+            <link
+                href='https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap'
+                rel='stylesheet'
+            />
+        </head>
+        <MantineProvider theme={theme} defaultColorScheme='dark'>
             <DjangoBridge.App config={config} initialResponse={initialResponse} />
         </MantineProvider>
     </React.StrictMode>
