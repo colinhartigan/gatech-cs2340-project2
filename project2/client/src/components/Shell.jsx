@@ -1,8 +1,8 @@
 import { NavigationContext } from "@django-bridge/react";
-import { AppShell, Burger, Divider, Group, NavLink, Space, Title, useMantineColorScheme } from "@mantine/core";
+import { AppShell, Burger, Divider, Group, Menu, NavLink, Space, Title, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useContext } from "react";
-import { FaCircleUser, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
+import { FaArrowRightFromBracket, FaCircleUser, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
 
 export default function Shell({ user, children }) {
     const { navigate } = useContext(NavigationContext);
@@ -36,11 +36,17 @@ export default function Shell({ user, children }) {
                     <NavLink
                         onClick={() => navigate("/home")}
                         label='Home'
+                        active
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <NavLink
                         onClick={() => navigate("/create")}
                         label='Create a story'
+                        // leftSection={< size="1rem" stroke={1.5} />}
+                    />
+                    <NavLink
+                        onClick={() => navigate("/create")}
+                        label='Your stories'
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <Space style={{ flexGrow: 1 }} />
@@ -50,13 +56,25 @@ export default function Shell({ user, children }) {
                         label='Toggle theme'
                         leftSection={<>{colorScheme === "light" ? <FaSun size='1rem' /> : <FaMoon size='1rem' />}</>}
                     />
-                    <NavLink
-                        onClick={() => navigate("/account")}
-                        label='Colin Hartigan'
-                        description='Account settings'
-                        leftSection={<FaCircleUser />}
-                        // leftSection={< size="1rem" stroke={1.5} />}
-                    />
+                    <Menu shadow='md' width={200} position={{ baseline: "right", sm: "top" }}>
+                        <Menu.Target>
+                            <NavLink
+                                // onClick={() => navigate("/account")}
+                                label='semicolin'
+                                description='Connected to Spotify'
+                                leftSection={<FaCircleUser />}
+                                // leftSection={< size="1rem" stroke={1.5} />}
+                            />
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                            <Menu.Item leftSection={<FaGear />} onClick={() => navigate("/account")}>
+                                Account settings
+                            </Menu.Item>
+                            <Menu.Item leftSection={<FaArrowRightFromBracket />} c='red'>
+                                Log out
+                            </Menu.Item>
+                        </Menu.Dropdown>
+                    </Menu>
                 </AppShell.Navbar>
 
                 <AppShell.Main>{children}</AppShell.Main>

@@ -21,6 +21,10 @@ def play(request):
     return Response(request, "play", {})
 
 
+def account(request):
+    return Response(request, "account", {})
+
+
 def spotify_login(request):
     if is_user_already_auth_spotify(request.user.username):
         # TODO: add logic to do auth and redirect
@@ -43,4 +47,4 @@ def spotify_callback(request):
     # TODO: set up a user account from this token
 
     # TODO: set up a redirect to some other page
-    return HttpResponseRedirect("/")
+    return HttpResponseRedirect("/home")

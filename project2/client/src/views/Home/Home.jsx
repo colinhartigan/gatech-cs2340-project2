@@ -1,22 +1,67 @@
-import { Container, SimpleGrid, Stack, Title } from "@mantine/core";
+import { NavigationContext } from "@django-bridge/react";
+import { Anchor, Center, Container, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { useContext } from "react";
+import { FaArrowRight } from "react-icons/fa6";
 import Shell from "../../components/Shell";
 import StoryCard from "../../components/StoryCard";
 
 export default function HomeView({ user }) {
+    const { navigate } = useContext(NavigationContext);
+
     return (
         <>
             <Shell>
                 <Container size='lg' h='100%'>
-                    <Stack>
-                        <Title order={1}>Latest stories</Title>
-                        <SimpleGrid cols={{ base: 1, md: 3 }}>
-                            <StoryCard />
-                            <StoryCard />
-                            <StoryCard />
-                            <StoryCard />
-                            <StoryCard />
-                            <StoryCard />
-                        </SimpleGrid>
+                    <Stack gap='xl'>
+                        <Stack>
+                            <Group justify='space-between'>
+                                <Title order={1}>Latest stories</Title>
+
+                                <Anchor
+                                    onClick={() => {
+                                        navigate("/feed");
+                                    }}
+                                >
+                                    <Center>
+                                        <Text variant='white' mr={5}>
+                                            See more
+                                        </Text>
+                                        <FaArrowRight size='.75em' />
+                                    </Center>
+                                </Anchor>
+                            </Group>
+                            <SimpleGrid cols={{ base: 1, md: 3 }}>
+                                <StoryCard />
+                                <StoryCard />
+                                <StoryCard />
+                                <StoryCard />
+                                <StoryCard />
+                                <StoryCard />
+                            </SimpleGrid>
+                        </Stack>
+                        <Stack>
+                            <Group justify='space-between'>
+                                <Title order={1}>Your recent stories</Title>
+
+                                <Anchor
+                                    onClick={() => {
+                                        navigate("/me");
+                                    }}
+                                >
+                                    <Center>
+                                        <Text variant='white' mr={5}>
+                                            See more
+                                        </Text>
+                                        <FaArrowRight size='.75em' />
+                                    </Center>
+                                </Anchor>
+                            </Group>
+                            <SimpleGrid cols={{ base: 1, md: 3 }}>
+                                <StoryCard />
+                                <StoryCard />
+                                <StoryCard />
+                            </SimpleGrid>
+                        </Stack>
                     </Stack>
                 </Container>
             </Shell>

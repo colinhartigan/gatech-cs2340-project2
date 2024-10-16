@@ -10,6 +10,7 @@ import ServerRenderedFieldDef from "./adapters/ServerRenderedField";
 import SelectDef from "./adapters/widgets/Select";
 import TextInputDef from "./adapters/widgets/TextInput";
 import { CSRFTokenContext } from "./contexts";
+import AccountView from "./views/Account/Account";
 import HomeView from "./views/Home/Home";
 import LandingView from "./views/Landing/Landing";
 import PlayerView from "./views/StoryPlayer/Player";
@@ -20,6 +21,7 @@ const config = new DjangoBridge.Config();
 config.addView("landing_page", LandingView);
 config.addView("home", HomeView);
 config.addView("play", PlayerView);
+config.addView("account", AccountView);
 
 // Add your context providers here
 config.addContextProvider("csrf_token", CSRFTokenContext);
@@ -52,7 +54,7 @@ ReactDOM.createRoot(rootElement!).render(
                 rel='stylesheet'
             />
         </head>
-        <MantineProvider theme={theme} defaultColorScheme='dark'>
+        <MantineProvider theme={theme}>
             <DjangoBridge.App config={config} initialResponse={initialResponse} />
         </MantineProvider>
     </React.StrictMode>
