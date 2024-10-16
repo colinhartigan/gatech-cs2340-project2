@@ -12,12 +12,14 @@ import TextInputDef from "./adapters/widgets/TextInput";
 import { CSRFTokenContext } from "./contexts";
 import HomeView from "./views/Home/Home";
 import LandingView from "./views/Landing/Landing";
+import PlayerView from "./views/StoryPlayer/Player";
 
 const config = new DjangoBridge.Config();
 
 // Add your views here
 config.addView("landing_page", LandingView);
 config.addView("home", HomeView);
+config.addView("play", PlayerView);
 
 // Add your context providers here
 config.addContextProvider("csrf_token", CSRFTokenContext);

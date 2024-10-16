@@ -12,8 +12,14 @@ from .utils import is_user_already_auth_spotify, spotify_oauth2
 def index(request):
     return Response(request, "landing_page", {})
 
+
 def home(request):
     return Response(request, "home", {})
+
+
+def play(request):
+    return Response(request, "play", {})
+
 
 def spotify_login(request):
     if is_user_already_auth_spotify(request.user.username):

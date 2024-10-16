@@ -6,7 +6,9 @@ import { FaCircleUser, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
 
 export default function Shell({ user, children }) {
     const { navigate } = useContext(NavigationContext);
-    const { setColorScheme, colorScheme } = useMantineColorScheme();
+    const { setColorScheme, colorScheme } = useMantineColorScheme({
+        keepTransitions: true,
+    });
 
     const [opened, { toggle }] = useDisclosure();
 
@@ -15,14 +17,14 @@ export default function Shell({ user, children }) {
             <AppShell
                 header={{ height: 60 }}
                 navbar={{
-                    width: 300,
+                    width: 250,
                     breakpoint: "sm",
                     collapsed: { mobile: !opened },
                 }}
                 padding='md'
             >
                 <AppShell.Header>
-                    <Group h='100%' p='sm'>
+                    <Group h='100%' p='sm' px='lg'>
                         <Burger opened={opened} onClick={toggle} hiddenFrom='sm' size='sm' />
 
                         <FaSpotify size='1.5rem' />
