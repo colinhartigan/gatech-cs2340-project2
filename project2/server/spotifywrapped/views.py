@@ -2,14 +2,15 @@ import json
 from urllib.parse import parse_qs, urlparse
 
 from django.contrib import messages
-from django.shortcuts import HttpResponseRedirect, render
+from django.shortcuts import HttpResponseRedirect
+from django_bridge.response import Response
 
 from .utils import is_user_already_auth_spotify, spotify_oauth2
 
 
 # Create your views here.
 def index(request):
-    return render(request, "index.html")
+    return Response(request, "landing_page", {})
 
 
 def spotify_login(request):

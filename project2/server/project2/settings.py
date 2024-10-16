@@ -31,13 +31,14 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "django_bridge",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "bootstrap5",
+    # "bootstrap5",
     "spotifywrapped",
 ]
 
@@ -49,7 +50,13 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django_bridge.middleware.DjangoBridgeMiddleware",
 ]
+
+DJANGO_BRIDGE = {
+    "CONTEXT_PROVIDERS": {},
+    "VITE_DEVSERVER_URL": "http://localhost:5173/static",
+}
 
 ROOT_URLCONF = "project2.urls"
 
