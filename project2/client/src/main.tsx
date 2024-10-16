@@ -10,12 +10,14 @@ import ServerRenderedFieldDef from "./adapters/ServerRenderedField";
 import SelectDef from "./adapters/widgets/Select";
 import TextInputDef from "./adapters/widgets/TextInput";
 import { CSRFTokenContext } from "./contexts";
-import LandingView from "./views/Landing/Home";
+import HomeView from "./views/Home/Home";
+import LandingView from "./views/Landing/Landing";
 
 const config = new DjangoBridge.Config();
 
 // Add your views here
 config.addView("landing_page", LandingView);
+config.addView("home", HomeView);
 
 // Add your context providers here
 config.addContextProvider("csrf_token", CSRFTokenContext);

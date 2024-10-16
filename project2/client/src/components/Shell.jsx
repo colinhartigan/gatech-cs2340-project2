@@ -1,0 +1,64 @@
+import { NavigationContext } from "@django-bridge/react";
+import { AppShell, Burger, Divider, Group, NavLink, Space, Title, useMantineColorScheme } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { useContext } from "react";
+import { FaCircleUser, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
+
+export default function Shell({ user, children }) {
+    const { navigate } = useContext(NavigationContext);
+    const { setColorScheme, colorScheme } = useMantineColorScheme();
+
+    const [opened, { toggle }] = useDisclosure();
+
+    return (
+        <>
+            <AppShell
+                header={{ height: 60 }}
+                navbar={{
+                    width: 300,
+                    breakpoint: "sm",
+                    collapsed: { mobile: !opened },
+                }}
+                padding='md'
+            >
+                <AppShell.Header>
+                    <Group h='100%' p='sm'>
+                        <Burger opened={opened} onClick={toggle} hiddenFrom='sm' size='sm' />
+
+                        <FaSpotify size='1.5rem' />
+                        <Title order={2}>Spotify wrapped thing</Title>
+                    </Group>
+                </AppShell.Header>
+
+                <AppShell.Navbar p='md'>
+                    <NavLink
+                        onClick={() => navigate("/home")}
+                        label='Home'
+                        // leftSection={< size="1rem" stroke={1.5} />}
+                    />
+                    <NavLink
+                        onClick={() => navigate("/create")}
+                        label='Create a story'
+                        // leftSection={< size="1rem" stroke={1.5} />}
+                    />
+                    <Space style={{ flexGrow: 1 }} />
+                    <Divider />
+                    <NavLink
+                        onClick={() => setColorScheme(colorScheme === "dark" ? "light" : "dark")}
+                        label='Toggle theme'
+                        leftSection={<>{colorScheme === "light" ? <FaSun size='1rem' /> : <FaMoon size='1rem' />}</>}
+                    />
+                    <NavLink
+                        onClick={() => navigate("/account")}
+                        label='Colin Hartigan'
+                        description='Account settings'
+                        leftSection={<FaCircleUser />}
+                        // leftSection={< size="1rem" stroke={1.5} />}
+                    />
+                </AppShell.Navbar>
+
+                <AppShell.Main>{children}</AppShell.Main>
+            </AppShell>
+        </>
+    );
+}

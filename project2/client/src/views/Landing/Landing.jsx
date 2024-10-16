@@ -10,7 +10,7 @@ export default function LandingView({}) {
         <>
             <Center w='100vw' h='100vh'>
                 <Stack gap='lg'>
-                    <Group gap='md'>
+                    <Group gap='sm'>
                         <FaSpotify size='2rem' />
                         <Title order={1}>Spotify wrapped thing</Title>
                     </Group>
