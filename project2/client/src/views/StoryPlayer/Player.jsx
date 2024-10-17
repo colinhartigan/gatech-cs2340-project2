@@ -1,5 +1,5 @@
 import { NavigationContext } from "@django-bridge/react";
-import { Box, Button, Center, CloseButton, Group, MantineProvider, Progress, Stack, Text } from "@mantine/core";
+import { Box, Center, CloseButton, Group, MantineProvider, Progress, Stack, Text, Title } from "@mantine/core";
 import { useContext, useEffect, useState } from "react";
 
 function StoryPage({}) {
@@ -9,7 +9,7 @@ function StoryPage({}) {
 export default function PlayerView({}) {
     const { navigate } = useContext(NavigationContext);
 
-    const [slide, setSlide] = useState(5);
+    const [slide, setSlide] = useState(0);
 
     const [audioPlaying, setAudioPlaying] = useState(false);
     const [audioUrl, setAudioUrl] = useState(
@@ -36,16 +36,46 @@ export default function PlayerView({}) {
                                 ))}
                             </Group>
                             <Group justify='space-between' align='center'>
-                                <Text size='xl'>so and so's daily wrapped</Text>
+                                <Text size='xl'>so and so's [X] wrap</Text>
                                 <CloseButton size='md' onClick={() => navigate("/home")} />
                             </Group>
                         </Stack>
                     </Box>
 
                     {/* where the magic happens */}
-                    <Center pos='relative' w='100%' h='100%' p='lg'>
-                        <Button onClick={() => setAudioPlaying(true)}>Click to start</Button>
-                    </Center>
+                    <Box pos='relative' w='100%' h='100%'>
+                        {/* left/right touch areas */}
+                        <Box
+                            pos='absolute'
+                            top={0}
+                            left={0}
+                            bottom={0}
+                            w='50%'
+                            onClick={() => setSlide((slide) => (slide > 0 ? slide - 1 : 0))}
+                        />
+                        <Box
+                            pos='absolute'
+                            top={0}
+                            right={0}
+                            bottom={0}
+                            w='50%'
+                            onClick={() => setSlide((slide) => (slide < 8 ? slide + 1 : 8))}
+                        />
+
+                        {/*  */}
+                        <Box miw='100%' mih='100%' w='100%' h='100%' pos='relative' bg='green.7'>
+                            <Center miw='100%' mih='100%' w='100%' h='100%' p='lg' c='white'>
+                                <Stack justify='center' align='center' gap='sm'>
+                                    <Title order={1} ta='center'>
+                                        semicolin's weekly wrap
+                                    </Title>
+                                    <Text size='lg' ta='center'>
+                                        tap to continue
+                                    </Text>
+                                </Stack>
+                            </Center>
+                        </Box>
+                    </Box>
                 </Box>
             </Center>
             {/* </Container> */}

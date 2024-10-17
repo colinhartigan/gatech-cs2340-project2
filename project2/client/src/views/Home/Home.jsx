@@ -22,7 +22,7 @@ export default function HomeView({ user }) {
                                         navigate("/feed");
                                     }}
                                 >
-                                    <Center>
+                                    <Center inline>
                                         <Text variant='white' mr={5}>
                                             See more
                                         </Text>
@@ -48,7 +48,7 @@ export default function HomeView({ user }) {
                                         navigate("/me");
                                     }}
                                 >
-                                    <Center>
+                                    <Center inline>
                                         <Text variant='white' mr={5}>
                                             See more
                                         </Text>

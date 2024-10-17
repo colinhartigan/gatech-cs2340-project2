@@ -56,7 +56,7 @@ export default function Shell({ user, children }) {
                         label='Toggle theme'
                         leftSection={<>{colorScheme === "light" ? <FaSun size='1rem' /> : <FaMoon size='1rem' />}</>}
                     />
-                    <Menu shadow='md' width={200} position={{ baseline: "right", sm: "top" }}>
+                    <Menu shadow='md' width={200} position='top'>
                         <Menu.Target>
                             <NavLink
                                 // onClick={() => navigate("/account")}
