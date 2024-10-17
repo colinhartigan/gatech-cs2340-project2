@@ -1,5 +1,5 @@
 databases:
-    - name: project2
+    - name: project2-db
       plan: free
       databaseName: project2
       user: project2
