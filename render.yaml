@@ -10,7 +10,7 @@ services:
       name: project2
       runtime: python
       buildCommand: "./build.sh"
-      startCommand: "cd project2/server python -m gunicorn project2.asgi:application -k uvicorn.workers.UvicornWorker"
+      startCommand: "cd project2/server | python -m gunicorn project2.asgi:application -k uvicorn.workers.UvicornWorker"
       envVars:
           - key: DATABASE_URL
             fromDatabase:
