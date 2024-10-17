@@ -3,7 +3,8 @@
 ### how to set up
 
 -   clone the repository
--   make sure you have node installed
+-   make sure you have [node](https://nodejs.org/en) installed
+-   set up a python virtual environment in /project2/server
 
 ```
 cd project2/client
@@ -13,7 +14,7 @@ cd project2/server
 python -m pip install -r requirements.txt
 ```
 
-create a .env file and paste the creds colin sent on discord
+create a .env file and paste the spotify credentials colin sent on discord
 
 ### how to run
 
