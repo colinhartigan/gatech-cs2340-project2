@@ -2,6 +2,12 @@
 # Exit on error
 set -o errexit
 
+# build client
+cd project2/client
+npm install
+npm run build
+
+# build server
 cd project2/server
 
 # Modify this line as needed for your package manager (pip, poetry, etc.)
