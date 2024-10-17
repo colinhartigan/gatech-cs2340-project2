@@ -7,6 +7,9 @@ cd project2/client
 npm install
 npm run build
 
+cd ..
+cd ..
+
 # build server
 cd project2/server
 
