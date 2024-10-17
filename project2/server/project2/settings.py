@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-_pz9716vk7m@^9ij0=m+16$_8a9n9axfw5ln4d+!m#=xpum(f)"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = []
 
@@ -133,6 +133,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [DJANGO_BRIDGE["VITE_BUNDLE_DIR"]]
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "project2-2rin.onrender.com"]
 
 # This production code might break development mode, so we check whether we're in DEBUG mode
 if not DEBUG:
