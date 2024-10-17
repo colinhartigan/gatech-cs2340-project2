@@ -8,7 +8,7 @@ export default function StoryCard({}) {
             </Card.Section>
 
             <Stack justify='space-between' gap={0} mt='md'>
-                <Text size='xl' fw={500}>
+                <Text size='xl' fw={500} lh='1.2em' mb='sm'>
                     so and so's [week] wrapped
                 </Text>
                 <Text size='sm' c='dimmed' style={{ flexGrow: 1 }}>

@@ -28,16 +28,29 @@ export default function PlayerView({}) {
             <Center h='100vh' w='100%' bg='dark.9'>
                 <Box pos='relative' w='100%' h='100%' maw='800px' bg='rgb(0,0,0,1)'>
                     {/* top bar stuff */}
-                    <Box pos='absolute' top={0} miw='100%' h='auto' p='lg' style={{ zIndex: 100 }}>
+                    <Box
+                        pos='absolute'
+                        top={0}
+                        miw='100%'
+                        h='auto'
+                        p='lg'
+                        style={{ zIndex: 100 }}
+                        bg='linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 100%)'
+                    >
                         <Stack w='100%' gap='sm'>
                             <Group grow gap={5}>
                                 {[...Array(8)].map((_, i) => (
                                     <Progress value={i < slide ? 100 : 0} size='xs' color='white' key={i} />
                                 ))}
                             </Group>
-                            <Group justify='space-between' align='center'>
+                            <Group justify='space-between' align='center' c='white'>
                                 <Text size='xl'>so and so's [X] wrap</Text>
-                                <CloseButton size='md' onClick={() => navigate("/home")} />
+                                <CloseButton
+                                    variant='transparent'
+                                    size='md'
+                                    onClick={() => navigate("/home")}
+                                    c='white'
+                                />
                             </Group>
                         </Stack>
                     </Box>
@@ -52,6 +65,7 @@ export default function PlayerView({}) {
                             bottom={0}
                             w='50%'
                             onClick={() => setSlide((slide) => (slide > 0 ? slide - 1 : 0))}
+                            style={{ zIndex: 50 }}
                         />
                         <Box
                             pos='absolute'
@@ -60,6 +74,7 @@ export default function PlayerView({}) {
                             bottom={0}
                             w='50%'
                             onClick={() => setSlide((slide) => (slide < 8 ? slide + 1 : 8))}
+                            style={{ zIndex: 50 }}
                         />
 
                         {/*  */}

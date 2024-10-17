@@ -8,7 +8,7 @@ export default function LandingView({}) {
 
     return (
         <>
-            <Center w='100vw' h='100vh'>
+            <Center w='100vw' h='100vh' p='xl'>
                 <Stack gap='lg'>
                     <Group gap='sm'>
                         <FaSpotify size='2rem' />
