@@ -1,8 +1,10 @@
 import json
 import os
 
+from .models import SpotifyUser
+
 from dotenv import load_dotenv
-from spotipy import oauth2
+from spotipy import oauth2, Spotify
 
 load_dotenv()
 
@@ -22,3 +24,8 @@ def spotify_oauth2():
         scope="user-library-read",
     )
     return sp_auth
+
+    
+
+def auth():
+    return Spotify(auth_manager=spotify_oauth2())
