@@ -4,23 +4,20 @@ from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 import spotipy
 from .auth import spotify_oauth2
+from .utils import is_user_already_auth_spotify  # Add this import
 
 # Create your views here.
 def index(request):
     return Response(request, "landing_page", {})
 
-
 def home(request):
     return Response(request, "home", {})
-
 
 def play(request):
     return Response(request, "play", {})
 
-
 def account(request):
     return Response(request, "account", {})
-
 
 def spotify_login(request):
     # Check if the user is already authenticated with Spotify
@@ -31,7 +28,6 @@ def spotify_login(request):
     sp_oauth = spotify_oauth2()
     redirect_url = sp_oauth.get_authorize_url()
     return HttpResponseRedirect(redirect_url)
-
 
 def spotify_callback(request):
     # Parse the full URL to extract the authorization code

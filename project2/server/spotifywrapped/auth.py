@@ -6,6 +6,9 @@ from spotipy.oauth2 import SpotifyOAuth
 
 # Set up OAuth for Django web application
 def spotify_oauth2():
+    print("Client ID:", os.getenv("SPOTIPY_CLIENT_ID"))
+    print("Client Secret:", os.getenv("SPOTIPY_CLIENT_SECRET"))
+    print("Redirect URI:", os.getenv("SPOTIPY_REDIRECT_URI"))  # Check this
     return SpotifyOAuth(
         client_id=os.getenv("SPOTIPY_CLIENT_ID"),
         client_secret=os.getenv("SPOTIPY_CLIENT_SECRET"),
