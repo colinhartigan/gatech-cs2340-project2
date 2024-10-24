@@ -24,8 +24,10 @@ def home(request):
         print("could not find user")
     
     sp = auth()
-    
-    print(sp.current_user())
+    if sp == True:
+        print("AUTH SUCCESS!")
+    else:
+        print("AUTH FAILED")
     
     return Response(request, "home", {})
 
