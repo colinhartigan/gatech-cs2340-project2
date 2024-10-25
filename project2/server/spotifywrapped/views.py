@@ -23,7 +23,7 @@ def home(request):
         print("AUTH SUCCESS!")
     else:
         print("AUTH FAILED")
-    print(sp.current_user())
+    print(sp.current_user_playlists())
     return Response(request, "home", {})
 
 
@@ -54,6 +54,7 @@ def spotify_callback(request):
     sp_auth = spotify_oauth2(cache_h)
     
     token = sp_auth.get_access_token(spotify_code)
+    print("CALLBACK TOKEN: " + str(token))
     if not sp_auth.validate_token(cache_h.get_cached_token()):
         print("TOKEN INVALID")
         return HttpResponseRedirect("/spotify-connect")
