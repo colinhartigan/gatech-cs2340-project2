@@ -22,7 +22,7 @@ def home(request):
         return HttpResponseRedirect("/")
 
     spotify = spotipy.Spotify(auth_manager=auth_manager)
-    print(spotify.current_user_playlists())
+    print(spotify.me())
 
     return Response(request, "home", {})
 
@@ -48,7 +48,7 @@ def spotify_login(request):
         print("got code")
         # Step 2. Being redirected from Spotify auth page
         auth_manager.get_access_token(request.GET.get("code"))
-        return HttpResponseRedirect("/home")
+        return HttpResponseRedirect("/")
 
     if not auth_manager.validate_token(cache_handler.get_cached_token()):
         print("not signed in")
