@@ -17,13 +17,14 @@ def index(request):
 def home(request):
     cache_h = spotipy.cache_handler.DjangoSessionCacheHandler(request)
     sp_auth = spotify_oauth2(cache_h)
+    sp_auth.refresh_access_token(cache_h.get_cached_token()['refresh_token'])
     print("TOKEN: " + str(cache_h.get_cached_token()))
     sp = spotipy.Spotify(auth_manager=sp_auth)
-    if sp == True:
-        print("AUTH SUCCESS!")
-    else:
-        print("AUTH FAILED")
-    print(sp.current_user_playlists())
+
+    try:
+        print(sp.get_user_saved_tracks())
+    except Exception:
+        print("FAILURE\nFAILURE\nFAILURE")
     return Response(request, "home", {})
 
 
@@ -52,10 +53,9 @@ def spotify_callback(request):
     
     cache_h = spotipy.cache_handler.DjangoSessionCacheHandler(request)
     sp_auth = spotify_oauth2(cache_h)
-    
-    token = sp_auth.get_access_token(spotify_code)
-    print("CALLBACK TOKEN: " + str(token))
     if not sp_auth.validate_token(cache_h.get_cached_token()):
+        token = sp_auth.get_access_token(spotify_code)
+        print("CALLBACK TOKEN: " + str(token))
         print("TOKEN INVALID")
         return HttpResponseRedirect("/spotify-connect")
     
