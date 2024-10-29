@@ -54,7 +54,9 @@ MIDDLEWARE = [
 ]
 
 DJANGO_BRIDGE = {
-    "CONTEXT_PROVIDERS": {},
+    "CONTEXT_PROVIDERS": {
+        "user": "spotifywrapped.views.get_username"
+    },
     "VITE_DEVSERVER_URL": "http://localhost:5173/static",
 }
 

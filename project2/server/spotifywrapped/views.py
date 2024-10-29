@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+current_username = "semicolin"
 
 # Create your views here.
 def index(request):
@@ -23,8 +24,10 @@ def home(request):
 
     spotify = spotipy.Spotify(auth_manager=auth_manager)
     me = spotify.me()
+    global current_username
+    current_username = me['display_name']
     print(me)
-
+    
     return Response(request, "home", {})
 
 
@@ -56,7 +59,6 @@ def spotify_login(request):
         # Step 1. Display sign in link when no token
         auth_url = auth_manager.get_authorize_url()
         return HttpResponseRedirect(auth_url)
-
     print("we good")
     # Step 3. Signed in, redirect
     return HttpResponseRedirect("/home")
@@ -72,3 +74,6 @@ def new_login(request):
     )
     auth_url = auth_manager.get_authorize_url()
     return HttpResponseRedirect(auth_url)
+
+def get_username(request):
+    return {"user": current_username,}

@@ -2,11 +2,15 @@ import { NavigationContext } from "@django-bridge/react";
 import { AppShell, Burger, Divider, Group, Menu, NavLink, Space, Title, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useContext } from "react";
+import { UserContext } from "../contexts";
 import { FaArrowRightFromBracket, FaCircleUser, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
 import StoryCreator from "./StoryCreator";
 
 export default function Shell({ user, children }) {
     const { navigate } = useContext(NavigationContext);
+    
+    const username = useContext(UserContext);
+    
     const { setColorScheme, colorScheme } = useMantineColorScheme({
         keepTransitions: true,
     });
@@ -64,7 +68,7 @@ export default function Shell({ user, children }) {
                         <Menu.Target>
                             <NavLink
                                 // onClick={() => navigate("/account")}
-                                label='semicolin'
+                                label={username.user}
                                 description='Connected to Spotify'
                                 leftSection={<FaCircleUser />}
                                 // leftSection={< size="1rem" stroke={1.5} />}
