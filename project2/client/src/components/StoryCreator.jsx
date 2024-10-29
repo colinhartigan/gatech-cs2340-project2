@@ -1,0 +1,43 @@
+import { Button, Group, Modal, SegmentedControl, Stack, Text } from "@mantine/core";
+import { useForm } from "@mantine/form";
+
+export default function StoryCreator({ open, onClose }) {
+    const form = useForm({
+        mode: "controlled",
+        initialValues: {
+            timePeriod: "year",
+        },
+    });
+
+    return (
+        <>
+            <Modal opened={open} onClose={onClose} title='Create a story' centered>
+                <form onSubmit={form.onSubmit((values) => console.log(values))}>
+                    <Stack>
+                        <Text>
+                            Create a wrapped story to see your listening history over the past year, month, or week
+                        </Text>
+                        <SegmentedControl
+                            onChange={(value) => {
+                                form.setFieldValue("timePeriod", value);
+                            }}
+                            value={form.values.timePeriod}
+                            data={[
+                                { value: "year", label: "Past year" },
+                                { value: "month", label: "Past month" },
+                                { value: "week", label: "Past week" },
+                            ]}
+                            size='lg'
+                        ></SegmentedControl>
+
+                        <Group justify='center' mt='md' w='100%'>
+                            <Button type='submit' w='100%' size='lg'>
+                                Go
+                            </Button>
+                        </Group>
+                    </Stack>
+                </form>
+            </Modal>
+        </>
+    );
+}

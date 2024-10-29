@@ -3,6 +3,7 @@ import { AppShell, Burger, Divider, Group, Menu, NavLink, Space, Title, useManti
 import { useDisclosure } from "@mantine/hooks";
 import { useContext } from "react";
 import { FaArrowRightFromBracket, FaCircleUser, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
+import StoryCreator from "./StoryCreator";
 
 export default function Shell({ user, children }) {
     const { navigate } = useContext(NavigationContext);
@@ -10,22 +11,25 @@ export default function Shell({ user, children }) {
         keepTransitions: true,
     });
 
-    const [opened, { toggle }] = useDisclosure();
+    const [menuOpened, { toggle: toggleMenu }] = useDisclosure();
+    const [creatorOpened, { open: openCreator, close: closeCreator }] = useDisclosure();
 
     return (
         <>
+            <StoryCreator open={creatorOpened} onClose={closeCreator} />
+
             <AppShell
                 header={{ height: 60 }}
                 navbar={{
                     width: 250,
                     breakpoint: "sm",
-                    collapsed: { mobile: !opened },
+                    collapsed: { mobile: !menuOpened },
                 }}
                 padding='md'
             >
                 <AppShell.Header>
                     <Group h='100%' p='sm' px='lg'>
-                        <Burger opened={opened} onClick={toggle} hiddenFrom='sm' size='sm' />
+                        <Burger opened={menuOpened} onClick={toggleMenu} hiddenFrom='sm' size='sm' />
 
                         <FaSpotify size='1.5rem' />
                         <Title order={2}>Spotify wrapped thing</Title>
@@ -40,7 +44,7 @@ export default function Shell({ user, children }) {
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <NavLink
-                        onClick={() => navigate("/create")}
+                        onClick={openCreator}
                         label='Create a story'
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
