@@ -20,7 +20,7 @@ def spotify_oauth2(cache_h):
         redirect_uri="http://127.0.0.1:8000/spotify-callback",
         cache_handler=cache_h,
         # TODO: add more scopes as needed
-        scope="user-library-read user-read-private",
+        scope="user-library-read",
         show_dialog=True,
     )
     return sp_auth
