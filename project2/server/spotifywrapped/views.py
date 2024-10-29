@@ -17,7 +17,6 @@ def index(request):
 def home(request):
     cache_h = spotipy.cache_handler.DjangoSessionCacheHandler(request)
     sp_auth = spotify_oauth2(cache_h)
-    sp_auth.refresh_access_token(cache_h.get_cached_token()['refresh_token'])
     print("TOKEN: " + str(cache_h.get_cached_token()))
     sp = spotipy.Spotify(auth_manager=sp_auth)
 
