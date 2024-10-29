@@ -25,7 +25,7 @@ def home(request):
     me = spotify.me()
     print(me)
 
-    return Response(request, "home", {'user': me['display_name']})
+    return Response(request, "home", {})
 
 
 def play(request):
