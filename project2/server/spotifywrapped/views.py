@@ -1,11 +1,13 @@
 import json
 from urllib.parse import parse_qs, urlparse
 
+import spotipy
 from django.contrib import messages
 from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
+from dotenv import load_dotenv
 
-from .utils import is_user_already_auth_spotify, spotify_oauth2
+load_dotenv()
 
 
 # Create your views here.
@@ -14,6 +16,13 @@ def index(request):
 
 
 def home(request):
+    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
+    auth_manager = spotipy.oauth2.SpotifyOAuth(cache_handler=cache_handler)
+
+    spotify = spotipy.Spotify(auth_manager=auth_manager)
+    print(spotify.me())
+    # track = spotify.current_user_playing_track()
+    # print(track)
     return Response(request, "home", {})
 
 
@@ -26,25 +35,38 @@ def account(request):
 
 
 def spotify_login(request):
-    if is_user_already_auth_spotify(request.user.username):
-        # TODO: add logic to do auth and redirect
-        pass
+    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
+    auth_manager = spotipy.oauth2.SpotifyOAuth(
+        scope="user-read-currently-playing playlist-modify-private",
+        cache_handler=cache_handler,
+        show_dialog=True,
+        redirect_uri="http://127.0.0.1:8000/spotify-connect",
+    )
 
-    sp_auth = spotify_oauth2()
-    redirect_url = sp_auth.get_authorize_url()
-    return HttpResponseRedirect(redirect_url)
+    if request.GET.get("code"):
+        print("got code")
+        # Step 2. Being redirected from Spotify auth page
+        auth_manager.get_access_token(request.GET.get("code"))
+        return HttpResponseRedirect("/home")
 
+    try:
+        auth_manager.validate_token(cache_handler.get_cached_token())
+    except Exception as e:
+        print("not signed in")
+        # Step 1. Display sign in link when no token
+        auth_url = auth_manager.get_authorize_url()
+        return HttpResponseRedirect(auth_url)
 
-def spotify_callback(request):
-    full_path = request.get_full_path()
-    parsed_url = urlparse(full_path)
-    spotify_code = parse_qs(parsed_url.query)["code"][0]
-
-    sp_auth = spotify_oauth2()
-    token = sp_auth.get_access_token(spotify_code)
-
-    data = {str(request.user.username): token}
-    # TODO: set up a user account from this token
-
-    # TODO: set up a redirect to some other page
+    print("we good")
+    # Step 3. Signed in, display data
+    spotify = spotipy.Spotify(auth_manager=auth_manager)
+    track = spotify.current_user_playing_track()
+    print(track)
     return HttpResponseRedirect("/home")
+    # if is_user_already_auth_spotify(request.user.username):
+    #     # TODO: add logic to do auth and redirect
+    #     pass
+
+    # sp_auth = spotify_oauth2()
+    # redirect_url = sp_auth.get_authorize_url()
+    # return HttpResponseRedirect(redirect_url)
