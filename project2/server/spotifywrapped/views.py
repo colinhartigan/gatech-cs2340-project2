@@ -21,7 +21,7 @@ def home(request):
     sp = spotipy.Spotify(auth_manager=sp_auth)
 
     try:
-        print(sp.get_user_saved_tracks())
+        print("Tracks:" + sp.current_user_saved_tracks())
     except Exception:
         print("FAILURE\nFAILURE\nFAILURE")
     return Response(request, "home", {})
