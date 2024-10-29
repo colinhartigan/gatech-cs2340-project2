@@ -18,11 +18,12 @@ def index(request):
 def home(request):
     cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
     auth_manager = spotipy.oauth2.SpotifyOAuth(cache_handler=cache_handler)
+    if not auth_manager.validate_token(cache_handler.get_cached_token()):
+        return HttpResponseRedirect("/")
 
     spotify = spotipy.Spotify(auth_manager=auth_manager)
-    print(spotify.me())
-    # track = spotify.current_user_playing_track()
-    # print(track)
+    print(spotify.current_user_playlists())
+
     return Response(request, "home", {})
 
 
@@ -49,24 +50,12 @@ def spotify_login(request):
         auth_manager.get_access_token(request.GET.get("code"))
         return HttpResponseRedirect("/home")
 
-    try:
-        auth_manager.validate_token(cache_handler.get_cached_token())
-    except Exception as e:
+    if not auth_manager.validate_token(cache_handler.get_cached_token()):
         print("not signed in")
         # Step 1. Display sign in link when no token
         auth_url = auth_manager.get_authorize_url()
         return HttpResponseRedirect(auth_url)
 
     print("we good")
-    # Step 3. Signed in, display data
-    spotify = spotipy.Spotify(auth_manager=auth_manager)
-    track = spotify.current_user_playing_track()
-    print(track)
+    # Step 3. Signed in, redirect
     return HttpResponseRedirect("/home")
-    # if is_user_already_auth_spotify(request.user.username):
-    #     # TODO: add logic to do auth and redirect
-    #     pass
-
-    # sp_auth = spotify_oauth2()
-    # redirect_url = sp_auth.get_authorize_url()
-    # return HttpResponseRedirect(redirect_url)
