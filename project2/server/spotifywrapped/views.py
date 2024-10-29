@@ -22,9 +22,10 @@ def home(request):
         return HttpResponseRedirect("/")
 
     spotify = spotipy.Spotify(auth_manager=auth_manager)
-    print(spotify.me())
+    me = spotify.me()
+    print(me)
 
-    return Response(request, "home", {})
+    return Response(request, "home", {'user': me['display_name']})
 
 
 def play(request):
