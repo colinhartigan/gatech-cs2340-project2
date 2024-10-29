@@ -59,3 +59,15 @@ def spotify_login(request):
     print("we good")
     # Step 3. Signed in, redirect
     return HttpResponseRedirect("/home")
+
+
+def new_login(request):
+    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
+    auth_manager = spotipy.oauth2.SpotifyOAuth(
+        scope="user-read-currently-playing playlist-modify-private",
+        cache_handler=cache_handler,
+        show_dialog=True,
+        redirect_uri="http://127.0.0.1:8000/spotify-connect",
+    )
+    auth_url = auth_manager.get_authorize_url()
+    return HttpResponseRedirect(auth_url)

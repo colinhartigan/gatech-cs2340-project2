@@ -74,7 +74,7 @@ export default function Shell({ user, children }) {
                             <Menu.Item leftSection={<FaGear />} onClick={() => navigate("/account")}>
                                 Account settings
                             </Menu.Item>
-                            <Menu.Item leftSection={<FaArrowRightFromBracket />} c='red'>
+                            <Menu.Item leftSection={<FaArrowRightFromBracket />} onClick={() => navigate("/new-login")} c='red'>
                                 Log out
                             </Menu.Item>
                         </Menu.Dropdown>
