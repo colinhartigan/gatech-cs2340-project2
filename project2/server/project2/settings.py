@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,9 +27,6 @@ SECRET_KEY = "django-insecure-_pz9716vk7m@^9ij0=m+16$_8a9n9axfw5ln4d+!m#=xpum(f)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
-ALLOWED_HOSTS = []
-
 
 # Application definition
 
@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -56,6 +57,8 @@ MIDDLEWARE = [
 DJANGO_BRIDGE = {
     "CONTEXT_PROVIDERS": {},
     "VITE_DEVSERVER_URL": "http://localhost:5173/static",
+    "VITE_BUNDLE_DIR": os.path.abspath(os.path.join(BASE_DIR, "..", "client", "dist")),
+    "CONTEXT_PROVIDERS": {},
 }
 
 ROOT_URLCONF = "project2.urls"
@@ -88,6 +91,14 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+if not DEBUG:
+    DATABASES = {
+        "default": dj_database_url.config(
+            # Replace this value with your local database's connection string.
+            default="postgresql://postgres:postgres@localhost:8000/",
+            conn_max_age=600,
+        )
+    }
 
 
 # Password validation
@@ -125,6 +136,17 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [DJANGO_BRIDGE["VITE_BUNDLE_DIR"]]
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "project2-2rin.onrender.com"]
+
+# This production code might break development mode, so we check whether we're in DEBUG mode
+if not DEBUG:
+    # Tell Django to copy static assets into a path called `staticfiles` (this is specific to Render)
+    STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+    # Enable the WhiteNoise storage backend, which compresses static files to reduce disk use
+    # and renames the files with unique names for each version to support long-term caching
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
