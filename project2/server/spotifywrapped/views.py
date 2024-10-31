@@ -20,6 +20,10 @@ def get_spotify(request, scope=""):
     spotify = spotipy.Spotify(auth_manager=auth_manager)
     return spotify
 
+def create_story(request):
+    # request: time period
+    
+    return ...
 
 # Create your views here.
 def index(request):
@@ -27,7 +31,6 @@ def index(request):
 
 
 def home(request):
-
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
 
@@ -81,9 +84,3 @@ def new_login(request):
     )
     auth_url = auth_manager.get_authorize_url()
     return HttpResponseRedirect(auth_url)
-
-def get_username(request):
-    sp = get_spotify(request, scope="user-library-read")
-    username = sp.me()['display_name']
-    print("USERNAME:" + username)
-    return {"user": username,}
