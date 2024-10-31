@@ -20,7 +20,7 @@ export default function HomeView({ user }) {
                     <Stack gap='xl'>
                         <Stack>
                             <Group justify='space-between'>
-                                <Title order={1}>Popular stories today</Title>
+                                <Title order={1}>Latest stories</Title>
 
                                 <Anchor
                                     onClick={() => {
