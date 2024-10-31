@@ -3,12 +3,12 @@ import { useState } from "react";
 import { FaExclamation, FaUser } from "react-icons/fa6";
 import Shell from "../../components/Shell";
 
-export default function AccountView({}) {
+export default function AccountView({ user }) {
     const [checked, setChecked] = useState(false);
 
     return (
         <>
-            <Shell>
+            <Shell user={user}>
                 <Container size='xl' h='100%' p={0}>
                     <Tabs defaultValue='danger' orientation={{ baseline: "vertical", sm: "horizontal" }}>
                         <Tabs.List>
