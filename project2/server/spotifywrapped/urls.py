@@ -9,6 +9,6 @@ urlpatterns = [
     path("account", views.account, name="account"),
     # path("account/<str:username>/", views.account_user, name="account"),
     path("spotify-connect", views.spotify_login, name="spotify-login"),
-    path("new-login", views.new_login, name="new-login")
-    path("create", views.create_story, name="create")
+    path("new-login", views.new_login, name="new-login"),
+    path("api/create", views.create_story, name="create"),
 ]
