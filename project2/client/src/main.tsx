@@ -9,7 +9,7 @@ import FormDef from "./adapters/Form";
 import ServerRenderedFieldDef from "./adapters/ServerRenderedField";
 import SelectDef from "./adapters/widgets/Select";
 import TextInputDef from "./adapters/widgets/TextInput";
-import { CSRFTokenContext, UserContext } from "./contexts";
+import { CSRFTokenContext } from "./contexts";
 import AccountView from "./views/Account/Account";
 import HomeView from "./views/Home/Home";
 import LandingView from "./views/Landing/Landing";
@@ -26,7 +26,6 @@ config.addView("account", AccountView);
 // Add your context providers here
 config.addContextProvider("csrf_token", CSRFTokenContext);
 
-config.addContextProvider("user", UserContext);
 // Add your adapters here
 config.addAdapter("forms.Form", FormDef);
 config.addAdapter("forms.Field", FieldDef);
