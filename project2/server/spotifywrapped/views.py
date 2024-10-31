@@ -6,8 +6,19 @@ from django.contrib import messages
 from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 from dotenv import load_dotenv
-
+import os
 load_dotenv()
+
+
+def get_spotify(request, scope=""):
+    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
+    auth_manager = spotipy.oauth2.SpotifyOAuth(cache_handler=cache_handler, scope=scope)
+    if not auth_manager.validate_token(cache_handler.get_cached_token()):
+        return None
+
+    spotify = spotipy.Spotify(auth_manager=auth_manager)
+    return spotify
+
 
 # Create your views here.
 def index(request):
@@ -15,18 +26,13 @@ def index(request):
 
 
 def home(request):
-    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
-    auth_manager = spotipy.oauth2.SpotifyOAuth(cache_handler=cache_handler)
-    if not auth_manager.validate_token(cache_handler.get_cached_token()):
+    
+    if not (spotify:=get_spotify(request)):
         return HttpResponseRedirect("/")
 
-    spotify = spotipy.Spotify(auth_manager=auth_manager)
-    me = spotify.me()
-    global current_username
-    current_username = me['display_name']
-    print(me)
-    
-    return Response(request, "home", {})
+    print(spotify.me())
+
+    return Response(request, "home", {"user": spotify.me()})
 
 
 def play(request):
@@ -40,17 +46,15 @@ def account(request):
 def spotify_login(request):
     cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
     auth_manager = spotipy.oauth2.SpotifyOAuth(
-        scope="user-read-currently-playing playlist-modify-private",
         cache_handler=cache_handler,
         show_dialog=True,
-        redirect_uri="http://127.0.0.1:8000/spotify-connect",
     )
 
     if request.GET.get("code"):
         print("got code")
         # Step 2. Being redirected from Spotify auth page
         auth_manager.get_access_token(request.GET.get("code"))
-        return HttpResponseRedirect("/")
+        return HttpResponseRedirect("/home")
 
     if not auth_manager.validate_token(cache_handler.get_cached_token()):
         print("not signed in")

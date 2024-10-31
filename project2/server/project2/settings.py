@@ -94,6 +94,14 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+if not DEBUG:
+    DATABASES = {
+        "default": dj_database_url.config(
+            # Replace this value with your local database's connection string.
+            default="postgresql://postgres:postgres@localhost:8000/",
+            conn_max_age=600,
+        )
+    }
 
 
 # Password validation
