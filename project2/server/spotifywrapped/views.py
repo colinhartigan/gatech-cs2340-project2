@@ -1,4 +1,5 @@
 import json
+import os
 from urllib.parse import parse_qs, urlparse
 
 import spotipy
@@ -6,7 +7,7 @@ from django.contrib import messages
 from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 from dotenv import load_dotenv
-import os
+
 load_dotenv()
 
 
@@ -26,21 +27,25 @@ def index(request):
 
 
 def home(request):
-    
-    if not (spotify:=get_spotify(request)):
-        return HttpResponseRedirect("/")
 
-    print(spotify.me())
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
 
     return Response(request, "home", {"user": spotify.me()})
 
 
 def play(request):
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+
     return Response(request, "play", {})
 
 
 def account(request):
-    return Response(request, "account", {})
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+
+    return Response(request, "account", {"user": spotify.me()})
 
 
 def spotify_login(request):
