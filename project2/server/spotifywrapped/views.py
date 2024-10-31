@@ -78,4 +78,5 @@ def new_login(request):
     return HttpResponseRedirect(auth_url)
 
 def get_username(request):
-    return ""
+    sp = get_spotify(scope="user-library-read user-read-private")
+    return sp.me()['display_name']
