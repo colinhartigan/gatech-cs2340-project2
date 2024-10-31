@@ -15,7 +15,7 @@ export default function HomeView({ user }) {
                     <Stack gap='xl'>
                         <Stack>
                             <Group justify='space-between'>
-                                <Title order={1}>Latest stories</Title>
+                                <Title order={1}>Popular stories today</Title>
 
                                 <Anchor
                                     onClick={() => {
@@ -31,9 +31,6 @@ export default function HomeView({ user }) {
                                 </Anchor>
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
-                                <StoryCard />
-                                <StoryCard />
-                                <StoryCard />
                                 <StoryCard />
                                 <StoryCard />
                                 <StoryCard />

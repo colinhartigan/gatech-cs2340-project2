@@ -1,5 +1,16 @@
 import { NavigationContext } from "@django-bridge/react";
-import { AppShell, Burger, Divider, Group, Menu, NavLink, Space, Title, useMantineColorScheme } from "@mantine/core";
+import {
+    AppShell,
+    Burger,
+    Center,
+    Divider,
+    Group,
+    Menu,
+    NavLink,
+    Space,
+    Title,
+    useMantineColorScheme,
+} from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useContext } from "react";
 import { UserContext } from "../contexts";
@@ -35,7 +46,9 @@ export default function Shell({ user, children }) {
                     <Group h='100%' p='sm' px='lg'>
                         <Burger opened={menuOpened} onClick={toggleMenu} hiddenFrom='sm' size='sm' />
 
-                        <FaSpotify size='1.5rem' />
+                        <Center visibleFrom='sm' w='auto' h='auto'>
+                            <FaSpotify size='1.5rem' />
+                        </Center>
                         <Title order={2}>Spotify wrapped thing</Title>
                     </Group>
                 </AppShell.Header>
@@ -53,7 +66,7 @@ export default function Shell({ user, children }) {
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <NavLink
-                        onClick={() => navigate("/create")}
+                        onClick={() => navigate("/me")}
                         label='Your stories'
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
