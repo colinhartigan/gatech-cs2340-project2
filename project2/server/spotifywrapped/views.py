@@ -9,8 +9,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-current_username = "semicolin"
-
 # Create your views here.
 def index(request):
     return Response(request, "landing_page", {})
@@ -76,4 +74,4 @@ def new_login(request):
     return HttpResponseRedirect(auth_url)
 
 def get_username(request):
-    return {"user": current_username,}
+    return ""
