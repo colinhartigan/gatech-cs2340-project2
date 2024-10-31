@@ -1,8 +1,19 @@
 import { NavigationContext } from "@django-bridge/react";
-import { AppShell, Burger, Divider, Group, Menu, NavLink, Space, Title, useMantineColorScheme } from "@mantine/core";
+import {
+    AppShell,
+    Avatar,
+    Burger,
+    Divider,
+    Group,
+    Menu,
+    NavLink,
+    Space,
+    Title,
+    useMantineColorScheme,
+} from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useContext } from "react";
-import { FaArrowRightFromBracket, FaCircleUser, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
+import { useContext, useEffect } from "react";
+import { FaArrowRightFromBracket, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
 import StoryCreator from "./StoryCreator";
 
 export default function Shell({ user, children }) {
@@ -13,6 +24,11 @@ export default function Shell({ user, children }) {
 
     const [menuOpened, { toggle: toggleMenu }] = useDisclosure();
     const [creatorOpened, { open: openCreator, close: closeCreator }] = useDisclosure();
+
+    useEffect(() => {
+        console.log("username");
+        console.log(user);
+    }, [user]);
 
     return (
         <>
@@ -32,7 +48,9 @@ export default function Shell({ user, children }) {
                         <Burger opened={menuOpened} onClick={toggleMenu} hiddenFrom='sm' size='sm' />
 
                         <FaSpotify size='1.5rem' />
-                        <Title order={2}>Spotify wrapped thing</Title>
+                        <Title order={2} visibleFrom='xs'>
+                            Spotify wrapped thing
+                        </Title>
                     </Group>
                 </AppShell.Header>
 
@@ -64,9 +82,9 @@ export default function Shell({ user, children }) {
                         <Menu.Target>
                             <NavLink
                                 // onClick={() => navigate("/account")}
-                                label='semicolin'
-                                description='Connected to Spotify'
-                                leftSection={<FaCircleUser />}
+                                label={user.display_name}
+                                // description='Connected to Spotify'
+                                leftSection={<Avatar src={user.images[0].url} size='xs' />}
                                 // leftSection={< size="1rem" stroke={1.5} />}
                             />
                         </Menu.Target>

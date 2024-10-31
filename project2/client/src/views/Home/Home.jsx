@@ -1,6 +1,6 @@
 import { NavigationContext } from "@django-bridge/react";
 import { Anchor, Center, Container, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { FaArrowRight } from "react-icons/fa6";
 import Shell from "../../components/Shell";
 import StoryCard from "../../components/StoryCard";
@@ -8,9 +8,14 @@ import StoryCard from "../../components/StoryCard";
 export default function HomeView({ user }) {
     const { navigate } = useContext(NavigationContext);
 
+    useEffect(() => {
+        console.log("username");
+        console.log(user);
+    });
+
     return (
         <>
-            <Shell>
+            <Shell user={user}>
                 <Container size='lg' h='100%'>
                     <Stack gap='xl'>
                         <Stack>
