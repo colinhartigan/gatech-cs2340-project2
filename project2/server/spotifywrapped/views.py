@@ -8,6 +8,8 @@ from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 from dotenv import load_dotenv
 
+from .models import SpotifyUser, Story
+
 load_dotenv()
 
 
@@ -24,6 +26,16 @@ def create_story(request):
     # request: time period
     
     return ...
+
+def send_story(request, story_id):
+    story = None
+    try:
+        story = Story.objects.filter(id=story_id).first()
+    except Exception:
+        print("REQUESTED STORY DOES NOT EXIST")
+        return "Story could not be found"
+    
+    return Response(request, "story", {"story_info": story.pages})
 
 # Create your views here.
 def index(request):
