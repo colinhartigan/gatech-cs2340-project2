@@ -8,6 +8,8 @@ from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 from dotenv import load_dotenv
 
+from .models import SpotifyUser, Story
+
 load_dotenv()
 
 
@@ -20,6 +22,20 @@ def get_spotify(request, scope=""):
     spotify = spotipy.Spotify(auth_manager=auth_manager)
     return spotify
 
+def create_story(request):
+    # request: time period
+    
+    return ...
+
+def send_story(request, story_id):
+    story = None
+    try:
+        story = Story.objects.filter(id=story_id).first()
+    except Exception:
+        print("REQUESTED STORY DOES NOT EXIST")
+        return "Story could not be found"
+    
+    return Response(request, "story", {"story_info": story.pages})
 
 # Create your views here.
 def index(request):
@@ -27,7 +43,6 @@ def index(request):
 
 
 def home(request):
-
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
 
@@ -68,7 +83,32 @@ def spotify_login(request):
         # Step 1. Display sign in link when no token
         auth_url = auth_manager.get_authorize_url()
         return HttpResponseRedirect(auth_url)
-
     print("we good")
     # Step 3. Signed in, redirect
     return HttpResponseRedirect("/home")
+
+
+def new_login(request):
+    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
+    auth_manager = spotipy.oauth2.SpotifyOAuth(
+        scope="user-read-currently-playing playlist-modify-private",
+        cache_handler=cache_handler,
+        show_dialog=True,
+        redirect_uri="http://127.0.0.1:8000/spotify-connect",
+    )
+    auth_url = auth_manager.get_authorize_url()
+    return HttpResponseRedirect(auth_url)
+
+def delete_account(request):
+    sp = get_spotify(request, "user-read-private")
+    try:
+        account = SpotifyUser.objects.filter(user_id=sp.me()['id']).first()
+    except Exception:
+        return "Account Does not exist"
+    
+    stories = Story.objects.filter(user_id=account.id)
+    
+    for s in stories:
+        s.delete()
+    
+    return "Success"

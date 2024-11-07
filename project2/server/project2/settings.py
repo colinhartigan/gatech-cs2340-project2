@@ -55,7 +55,6 @@ MIDDLEWARE = [
 ]
 
 DJANGO_BRIDGE = {
-    "CONTEXT_PROVIDERS": {},
     "VITE_DEVSERVER_URL": "http://localhost:5173/static",
     "VITE_BUNDLE_DIR": "",
     "CONTEXT_PROVIDERS": {},
