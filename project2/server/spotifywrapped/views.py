@@ -82,6 +82,14 @@ def spotify_login(request):
         auth_url = auth_manager.get_authorize_url()
         return HttpResponseRedirect(auth_url)
     print("we good")
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+    
+    try:
+        SpotifyUser.objects.filter(user_id=spotify.me()['id']).first()
+    except Exception:
+        s = SpotifyUser.objects.create(user_id=spotify.me()['id'], display_name=spotify.me()['display_name'])
+        s.save()
     # Step 3. Signed in, redirect
     return HttpResponseRedirect("/home")
 
