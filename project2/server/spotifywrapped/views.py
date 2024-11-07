@@ -4,6 +4,7 @@ from urllib.parse import parse_qs, urlparse
 
 import spotipy
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 from dotenv import load_dotenv
@@ -56,8 +57,6 @@ def play(request, id):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
 
-    # get the data for the given story id and pass it to the template
-
     return Response(request, "play", {})
 
 
@@ -97,15 +96,18 @@ def logout(request):
 
 
 def delete_account(request):
-    sp = get_spotify(request, "user-read-private")
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+
     try:
-        account = SpotifyUser.objects.filter(user_id=sp.me()["id"]).first()
+        account = SpotifyUser.objects.filter(user_id=spotify.me()["id"]).first()
+        stories = Story.objects.filter(user_id=account.id)
+
+        for s in stories:
+            s.delete()
     except Exception:
-        return "Account Does not exist"
+        return JsonResponse({"error": "Account not found"})
 
-    stories = Story.objects.filter(user_id=account.id)
+    request.session.clear()
 
-    for s in stories:
-        s.delete()
-
-    return "Success"
+    return JsonResponse({"message": "Account deleted"})
