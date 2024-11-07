@@ -88,10 +88,10 @@ def spotify_login(request):
     print("we good")
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
-    
-    try:
-        SpotifyUser.objects.filter(user_id=spotify.me()['id']).first()
-    except Exception:
+    print("VALID SPOTIFY")
+    sp_user = SpotifyUser.objects.filter(user_id=spotify.me()['id']).first()
+    if sp_user is None:
+        print("CREATING ACCOUNT")
         s = SpotifyUser.objects.create(user_id=spotify.me()['id'], display_name=spotify.me()['display_name'])
         s.save()
     # Step 3. Signed in, redirect
