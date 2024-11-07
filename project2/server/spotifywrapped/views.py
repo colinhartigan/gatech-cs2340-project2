@@ -96,3 +96,17 @@ def new_login(request):
     )
     auth_url = auth_manager.get_authorize_url()
     return HttpResponseRedirect(auth_url)
+
+def delete_account(request):
+    sp = get_spotify(request, "user-read-private")
+    try:
+        account = SpotifyUser.objects.filter(user_id=sp.me()['id']).first()
+    except Exception:
+        return "Account Does not exist"
+    
+    stories = Story.objects.filter(user_id=account.id)
+    
+    for s in stories:
+        s.delete()
+    
+    return "Success"
