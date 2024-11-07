@@ -9,7 +9,7 @@ from django.shortcuts import HttpResponseRedirect
 from django_bridge.response import Response
 from dotenv import load_dotenv
 
-from .models import SpotifyUser, Story
+from .models import Story
 
 load_dotenv()
 
@@ -86,14 +86,6 @@ def spotify_login(request):
         auth_url = auth_manager.get_authorize_url()
         return HttpResponseRedirect(auth_url)
     print("we good")
-    if not (spotify := get_spotify(request)):
-        return HttpResponseRedirect("/")
-    print("VALID SPOTIFY")
-    sp_user = SpotifyUser.objects.filter(user_id=spotify.me()['id']).first()
-    if sp_user is None:
-        print("CREATING ACCOUNT")
-        s = SpotifyUser.objects.create(user_id=spotify.me()['id'], display_name=spotify.me()['display_name'])
-        s.save()
     # Step 3. Signed in, redirect
     return HttpResponseRedirect("/home")
 
@@ -108,8 +100,7 @@ def delete_account(request):
         return HttpResponseRedirect("/")
 
     try:
-        account = SpotifyUser.objects.filter(user_id=spotify.me()["id"]).first()
-        stories = Story.objects.filter(user_id=account.id)
+        stories = Story.objects.filter(user_id=spotify.me()["id"])
 
         for s in stories:
             s.delete()
