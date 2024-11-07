@@ -34,9 +34,11 @@ def home(request):
     return Response(request, "home", {"user": spotify.me()})
 
 
-def play(request):
+def play(request, id):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
+
+    # get the data for the given story id and pass it to the template
 
     return Response(request, "play", {})
 

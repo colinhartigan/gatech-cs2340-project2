@@ -12,7 +12,23 @@ export default function StoryCreator({ open, onClose }) {
     return (
         <>
             <Modal opened={open} onClose={onClose} title='Create a story' centered>
-                <form onSubmit={form.onSubmit((values) => console.log(values))}>
+                <form
+                    onSubmit={form.onSubmit((values) => {
+                        console.log(values);
+                        fetch("/api/create", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify(values),
+                        })
+                            .then((res) => res.json())
+                            .then((data) => {
+                                console.log(data);
+                                // then redirect to player with the returned ID
+                            });
+                    })}
+                >
                     <Stack>
                         <Text>
                             Create a wrapped story to see your listening history over the past year, month, or week

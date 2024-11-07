@@ -81,11 +81,8 @@ export default function Shell({ user, children }) {
                     <Menu shadow='md' width={200} position='top'>
                         <Menu.Target>
                             <NavLink
-                                // onClick={() => navigate("/account")}
                                 label={user.display_name}
-                                // description='Connected to Spotify'
-                                leftSection={<Avatar src={user.images[0].url} size='xs' />}
-                                // leftSection={< size="1rem" stroke={1.5} />}
+                                leftSection={<Avatar src={user?.images[0]?.url || null} size='xs' />}
                             />
                         </Menu.Target>
                         <Menu.Dropdown>
