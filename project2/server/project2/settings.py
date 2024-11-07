@@ -55,9 +55,8 @@ MIDDLEWARE = [
 ]
 
 DJANGO_BRIDGE = {
-    "CONTEXT_PROVIDERS": {},
     "VITE_DEVSERVER_URL": "http://localhost:5173/static",
-    "VITE_BUNDLE_DIR": os.path.abspath(os.path.join(BASE_DIR, "..", "client", "dist")),
+    "VITE_BUNDLE_DIR": "",
     "CONTEXT_PROVIDERS": {},
 }
 
@@ -86,12 +85,19 @@ WSGI_APPLICATION = "project2.wsgi.application"
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 DATABASES = {
-    "default": dj_database_url.config(
-        # Replace this value with your local database's connection string.
-        default="postgresql://postgres:postgres@localhost:8000/",
-        conn_max_age=600,
-    )
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
 }
+if not DEBUG:
+    DATABASES = {
+        "default": dj_database_url.config(
+            # Replace this value with your local database's connection string.
+            default="postgresql://postgres:postgres@localhost:8000/",
+            conn_max_age=600,
+        )
+    }
 
 
 # Password validation
@@ -128,13 +134,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = "static/"
-STATICFILES_DIRS = [DJANGO_BRIDGE["VITE_BUNDLE_DIR"]]
-
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "project2-2rin.onrender.com"]
+
+STATIC_URL = "static/"
 
 # This production code might break development mode, so we check whether we're in DEBUG mode
 if not DEBUG:
+    DJANGO_BRIDGE["VITE_BUNDLE_DIR"] = (
+        os.path.abspath(os.path.join(BASE_DIR, "..", "client", "dist")),
+    )
+    STATICFILES_DIRS = [DJANGO_BRIDGE["VITE_BUNDLE_DIR"]]
+
     # Tell Django to copy static assets into a path called `staticfiles` (this is specific to Render)
     STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
     # Enable the WhiteNoise storage backend, which compresses static files to reduce disk use

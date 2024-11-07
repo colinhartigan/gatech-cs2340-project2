@@ -1,14 +1,27 @@
+import { NavigationContext } from "@django-bridge/react";
 import { Button, Checkbox, Container, Stack, Tabs, Text } from "@mantine/core";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { FaExclamation, FaUser } from "react-icons/fa6";
 import Shell from "../../components/Shell";
 
-export default function AccountView({}) {
+export default function AccountView({ user }) {
+    const { navigate } = useContext(NavigationContext);
+
     const [checked, setChecked] = useState(false);
+
+    function deleteAccount() {
+        fetch("/api/account/delete", {
+            method: "GET",
+        })
+            .then((res) => res.json())
+            .then(() => {
+                navigate("/logout");
+            });
+    }
 
     return (
         <>
-            <Shell>
+            <Shell user={user}>
                 <Container size='xl' h='100%' p={0}>
                     <Tabs defaultValue='danger' orientation={{ baseline: "vertical", sm: "horizontal" }}>
                         <Tabs.List>
@@ -31,7 +44,7 @@ export default function AccountView({}) {
                                         onChange={(event) => setChecked(event.currentTarget.checked)}
                                         label='I understand that my account and all of its data will be deleted and cannot be restored'
                                     />
-                                    <Button color='red' disabled={!checked}>
+                                    <Button color='red' disabled={!checked} onClick={deleteAccount}>
                                         Delete account
                                     </Button>
                                 </Stack>
