@@ -14,7 +14,7 @@ export default function AccountView({ user }) {
             method: "GET",
         })
             .then((res) => res.json())
-            .then((data) => {
+            .then(() => {
                 navigate("/logout");
             });
     }
