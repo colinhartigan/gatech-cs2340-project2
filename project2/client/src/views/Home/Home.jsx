@@ -20,29 +20,6 @@ export default function HomeView({ user }) {
                     <Stack gap='xl'>
                         <Stack>
                             <Group justify='space-between'>
-                                <Title order={1}>Latest stories</Title>
-
-                                <Anchor
-                                    onClick={() => {
-                                        navigate("/feed");
-                                    }}
-                                >
-                                    <Center inline>
-                                        <Text variant='white' mr={5}>
-                                            See more
-                                        </Text>
-                                        <FaArrowRight size='.75em' />
-                                    </Center>
-                                </Anchor>
-                            </Group>
-                            <SimpleGrid cols={{ base: 1, md: 3 }}>
-                                <StoryCard />
-                                <StoryCard />
-                                <StoryCard />
-                            </SimpleGrid>
-                        </Stack>
-                        <Stack>
-                            <Group justify='space-between'>
                                 <Title order={1}>Your recent stories</Title>
 
                                 <Anchor

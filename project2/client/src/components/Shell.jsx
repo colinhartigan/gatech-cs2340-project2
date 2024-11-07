@@ -18,7 +18,6 @@ import StoryCreator from "./StoryCreator";
 
 export default function Shell({ user, children }) {
     const { navigate } = useContext(NavigationContext);
-    
     const { setColorScheme, colorScheme } = useMantineColorScheme({
         keepTransitions: true,
     });
@@ -82,18 +81,19 @@ export default function Shell({ user, children }) {
                     <Menu shadow='md' width={200} position='top'>
                         <Menu.Target>
                             <NavLink
-                                // onClick={() => navigate("/account")}
                                 label={user.display_name}
-                                // description='Connected to Spotify'
                                 leftSection={<Avatar src={user?.images[0]?.url || null} size='xs' />}
-                                // leftSection={< size="1rem" stroke={1.5} />}
                             />
                         </Menu.Target>
                         <Menu.Dropdown>
                             <Menu.Item leftSection={<FaGear />} onClick={() => navigate("/account")}>
                                 Account settings
                             </Menu.Item>
-                            <Menu.Item leftSection={<FaArrowRightFromBracket />} onClick={() => navigate("/new-login")} c='red'>
+                            <Menu.Item
+                                leftSection={<FaArrowRightFromBracket />}
+                                c='red'
+                                onClick={() => navigate("/logout")}
+                            >
                                 Log out
                             </Menu.Item>
                         </Menu.Dropdown>
