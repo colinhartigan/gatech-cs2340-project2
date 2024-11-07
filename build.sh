@@ -19,5 +19,10 @@ pip install -r requirements.txt
 # Convert static asset files
 python manage.py collectstatic --no-input
 
+# Delete any existing database migrations without deleting the folder
+find . -path "*/migrations/*.py" -not -name "__init__.py" -delete
+
 # Apply any outstanding database migrations
+python manage.py makemigrations
 python manage.py migrate
+python manage.py sqlmigrate spotifywrapped 0001
