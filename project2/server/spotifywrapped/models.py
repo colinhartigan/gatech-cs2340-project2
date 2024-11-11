@@ -13,3 +13,6 @@ class Story(models.Model):
     likes = models.IntegerField()
     
     pages = models.JSONField()
+
+    def __str__(self):
+        return f"Story by {self.user_id} from {self.start_date} to {self.end_date}"
