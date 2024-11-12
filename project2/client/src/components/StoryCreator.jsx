@@ -15,7 +15,7 @@ export default function StoryCreator({ open, onClose }) {
                 <form
                     onSubmit={form.onSubmit((values) => {
                         console.log(values);
-                        fetch("/api/create", {
+                        fetch("/api/story/create", {
                             method: "POST",
                             headers: {
                                 "Content-Type": "application/json",
