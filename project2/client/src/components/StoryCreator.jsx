@@ -5,7 +5,7 @@ export default function StoryCreator({ open, onClose }) {
     const form = useForm({
         mode: "controlled",
         initialValues: {
-            timePeriod: "year",
+            timePeriod: "short_term",
         },
     });
 
@@ -39,9 +39,9 @@ export default function StoryCreator({ open, onClose }) {
                             }}
                             value={form.values.timePeriod}
                             data={[
-                                { value: "year", label: "Past year" },
-                                { value: "month", label: "Past month" },
-                                { value: "week", label: "Past week" },
+                                { value: "long_term", label: "Past year" },
+                                { value: "medium_term", label: "Past 6 months" },
+                                { value: "short_term", label: "Past month" },
                             ]}
                             size='lg'
                         ></SegmentedControl>

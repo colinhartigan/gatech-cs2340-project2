@@ -6,7 +6,7 @@ function StoryPage({}) {
     return <></>;
 }
 
-export default function PlayerView({}) {
+export default function PlayerView({ story_data }) {
     const { navigate } = useContext(NavigationContext);
 
     const [slide, setSlide] = useState(0);
@@ -20,6 +20,10 @@ export default function PlayerView({}) {
     useEffect(() => {
         if (audioPlaying) audioPlayer.play();
     }, [audioPlaying, audioPlayer]);
+
+    useEffect(() => {
+        console.log(story_data);
+    }, [story_data]);
 
     return (
         // force dark mode on this page only

@@ -1,18 +1,19 @@
 import json
 import os
+import random
+from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import spotipy
 from django.contrib import messages
-from django.http import JsonResponse, HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import HttpResponseRedirect
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 from django_bridge.response import Response
 from dotenv import load_dotenv
-from datetime import datetime, timedelta
-from django.views.decorators.csrf import csrf_exempt
-from .models import Story
-import random
 
+from .models import Story
 
 load_dotenv()
 
@@ -27,6 +28,7 @@ def get_spotify(request, scope=""):
     return spotify
 
 
+@method_decorator(csrf_exempt, name="dispatch")
 def create_story(request):
     # request: time period
     if request.method != "POST":
@@ -40,113 +42,157 @@ def create_story(request):
     try:
         data = json.loads(request.body)
         time_period = data.get("timePeriod")
+        time_period_humanized = {
+            "short_term": "4 weeks",
+            "medium_term": "6 months",
+            "long_term": "1 year",
+        }[time_period]
     except (json.JSONDecodeError, KeyError):
-        return JsonResponse({"error": "Invalid JSON data or missing 'timePeriod'"}, status=400)
-
-    # Map time period to timedelta for date calculations
-    period_map = {"week": 7, "month": 30, "year": 365}
-    days = period_map.get(time_period)
-    if not days:
-        return JsonResponse({"error": "Invalid timePeriod value"}, status=400)
-
-    end_date = datetime.now().date()
-    start_date = end_date - timedelta(days=days)
+        return JsonResponse(
+            {"error": "Invalid JSON data or missing 'timePeriod'"}, status=400
+        )
 
     # Use the Recommendations API to get random popular songs
-    recommended_tracks = spotify.recommendations(seed_genres=["pop", "rock", "hip-hop", "country"], limit=10)
-    
+    recommended_tracks = spotify.recommendations(
+        seed_genres=["pop", "rock", "hip-hop", "country"], limit=10
+    )
+
     # Select a random track with a preview URL
-    recommended_intro_track = random.choice([
-        track["preview_url"] for track in recommended_tracks["tracks"] if track["preview_url"]
-    ])
+    recommended_intro_track = random.choice(
+        [
+            track["preview_url"]
+            for track in recommended_tracks["tracks"]
+            if track["preview_url"]
+        ]
+    )
 
     pages = [
         {
             "type": "intro",
             "data": {
                 "audio_url": recommended_intro_track,
-                "color": "#FFD700", #Gold
-                "message": "Welcome to your Spotify Wrapped story!"
-            }
+                "color": "#FFD700",  # Gold
+                "time_period": time_period_humanized,
+            },
         }
     ]
 
     # Top Songs Page
     top_tracks = spotify.current_user_top_tracks(time_range=time_period, limit=5)
-    if top_tracks['items']:
+    if top_tracks["items"]:
         # Randomly select an audio URL from the top songs
-        top_songs_audio_url = random.choice([
-            track["preview_url"] for track in top_tracks['items'] if track["preview_url"]
-        ])
-        
-        pages.append({
-            "type": "top_songs",
-            "data": {
-                "tracks": [
-                    {
-                        "track_name": track["name"],
-                        "track_id": track["id"],
-                        "album": track["album"],  # Complete album data (name, id, images, release date, etc.)
-                        "cover_image": track["album"]["images"][0]["url"],  # Main album cover image
-                        "artists": track["artists"],  # All artist data (name, id, external_urls, etc.)
-                        "available_markets": track["available_markets"],  # Markets where track is available
-                        "disc_number": track["disc_number"],  # Disc number for multi-disc albums
-                        "duration_ms": track["duration_ms"],  # Duration of the track in milliseconds
-                        "explicit": track["explicit"],  # Explicit flag
-                        "external_ids": track["external_ids"],  # External identifiers like ISRC
-                        "external_urls": track["external_urls"],  # Spotify URL for the track
-                        "href": track["href"],  # API endpoint for this track
-                        "is_local": track["is_local"],  # Local file flag
-                        "popularity": track["popularity"],  # Popularity score (0-100)
-                        "audio_url": track.get("preview_url"),  # Preview URL
-                        "track_number": track["track_number"],  # Track number in the album
-                        "type": track["type"],  # Type identifier (e.g., "track")
-                        "uri": track["uri"]  # Spotify URI
-                    } for track in top_tracks['items']
-                ],
-                "audio_url": top_songs_audio_url
-            },
-            "color": "#1DB954" #Spotify Green
-        })
+        top_songs_audio_url = random.choice(
+            [
+                track["preview_url"]
+                for track in top_tracks["items"]
+                if track["preview_url"]
+            ]
+        )
+
+        pages.append(
+            {
+                "type": "top_songs",
+                "data": {
+                    "tracks": [
+                        {
+                            "name": track["name"],
+                            "id": track["id"],
+                            "album": track[
+                                "album"
+                            ],  # Complete album data (name, id, images, release date, etc.)
+                            "cover_image": track["album"]["images"][0][
+                                "url"
+                            ],  # Main album cover image
+                            "artists": track[
+                                "artists"
+                            ],  # All artist data (name, id, external_urls, etc.)
+                            "available_markets": track[
+                                "available_markets"
+                            ],  # Markets where track is available
+                            "disc_number": track[
+                                "disc_number"
+                            ],  # Disc number for multi-disc albums
+                            "duration_ms": track[
+                                "duration_ms"
+                            ],  # Duration of the track in milliseconds
+                            "explicit": track["explicit"],  # Explicit flag
+                            "external_ids": track[
+                                "external_ids"
+                            ],  # External identifiers like ISRC
+                            "external_urls": track[
+                                "external_urls"
+                            ],  # Spotify URL for the track
+                            "href": track["href"],  # API endpoint for this track
+                            "is_local": track["is_local"],  # Local file flag
+                            "popularity": track[
+                                "popularity"
+                            ],  # Popularity score (0-100)
+                            "audio_url": track.get("preview_url"),  # Preview URL
+                            "track_number": track[
+                                "track_number"
+                            ],  # Track number in the album
+                            "type": track["type"],  # Type identifier (e.g., "track")
+                            "uri": track["uri"],  # Spotify URI
+                        }
+                        for track in top_tracks["items"]
+                    ],
+                    "audio_url": top_songs_audio_url,
+                },
+                "color": "#1DB954",  # Spotify Green
+            }
+        )
 
     # Top Artists Page
     top_artists = spotify.current_user_top_artists(time_range=time_period, limit=5)
-    if top_artists['items']:
+    if top_artists["items"]:
         # Get a popular track for each artist
         artists_data = []
-        for artist in top_artists['items']:
+        for artist in top_artists["items"]:
             popular_tracks = spotify.artist_top_tracks(artist["id"])
             popular_track_url = None
-            if popular_tracks['tracks']:
+            if popular_tracks["tracks"]:
                 # Choose the first available preview URL from the popular tracks
-                popular_track_url = popular_tracks['tracks'][0].get("preview_url")
+                popular_track_url = popular_tracks["tracks"][0].get("preview_url")
 
-            artists_data.append({
-                "artist_id": artist["id"],
-                "artist_name": artist["name"],
-                "genres": artist["genres"],  # Artist genres
-                "followers": artist["followers"],  # Followers count
-                "images": artist["images"],  # List of images for the artist
-                "popularity": artist["popularity"],  # Popularity score
-                "external_urls": artist["external_urls"],  # Spotify URL for the artist
-                "href": artist["href"],  # API endpoint for this artist
-                "uri": artist["uri"],  # Spotify URI
-                "audio_url": popular_track_url or ""  # Preview of a popular track from this artist
-            })
+            artists_data.append(
+                {
+                    "id": artist["id"],
+                    "name": artist["name"],
+                    "genres": artist["genres"],  # Artist genres
+                    "followers": artist["followers"],  # Followers count
+                    "images": artist["images"],  # List of images for the artist
+                    "popularity": artist["popularity"],  # Popularity score
+                    "external_urls": artist[
+                        "external_urls"
+                    ],  # Spotify URL for the artist
+                    "href": artist["href"],  # API endpoint for this artist
+                    "uri": artist["uri"],  # Spotify URI
+                    "audio_url": popular_track_url
+                    or "",  # Preview of a popular track from this artist
+                }
+            )
 
-        pages.append({
-            "type": "top_artists",
-            "data": {
-                "artists": artists_data,
-                "audio_url": random.choice([artist["audio_url"] for artist in artists_data if artist["audio_url"]]),  # Random audio URL from popular tracks
-                "color": "#FF69B4" #Hot Pink
+        pages.append(
+            {
+                "type": "top_artists",
+                "data": {
+                    "artists": artists_data,
+                    "audio_url": random.choice(
+                        [
+                            artist["audio_url"]
+                            for artist in artists_data
+                            if artist["audio_url"]
+                        ]
+                    ),  # Random audio URL from popular tracks
+                    "color": "#FF69B4",  # Hot Pink
+                },
             }
-        })
+        )
 
     # Top Genres Page (Aggregated from top tracks)
     genres = set()
-    for track in top_tracks['items']:
-        for genre in track['artists'][0].get("genres", []):
+    for track in top_tracks["items"]:
+        for genre in track["artists"][0].get("genres", []):
             genres.add(genre)
 
     genre_audio_url = None
@@ -155,42 +201,62 @@ def create_story(request):
         selected_genre = random.choice(list(genres))
 
         # Search for a track in that genre and use its preview URL
-        genre_tracks = spotify.search(q=f"genre:{selected_genre}", type="track", limit=1)
+        genre_tracks = spotify.search(
+            q=f"genre:{selected_genre}", type="track", limit=1
+        )
         if genre_tracks["tracks"]["items"]:
             genre_audio_url = genre_tracks["tracks"]["items"][0].get("preview_url")
 
-        pages.append({
-            "type": "top_genres",
-            "data": {
-                "genres": list(genres),
-                "audio_url": genre_audio_url or "genre_audio_url_placeholder",  # Use found audio URL or placeholder
-                "color": "#6495ED" #Soft Blue
+        pages.append(
+            {
+                "type": "top_genres",
+                "data": {
+                    "genres": list(genres),
+                    "audio_url": genre_audio_url
+                    or "genre_audio_url_placeholder",  # Use found audio URL or placeholder
+                    "color": "#6495ED",  # Soft Blue
+                },
             }
-        })
+        )
 
     # Calculate Listening Minutes and add Listening Minutes Page
     total_listening_minutes = sum(
-        track['track']['duration_ms'] / (1000 * 60) for track in spotify.current_user_recently_played(limit=50)['items']
+        track["track"]["duration_ms"] / (1000 * 60)
+        for track in spotify.current_user_recently_played(limit=50)["items"]
     )
     most_played_track_url = None
-    if top_tracks['items']:
-        most_played_track_url = top_tracks['items'][0].get("preview_url")  # First track as most played
+    if top_tracks["items"]:
+        most_played_track_url = top_tracks["items"][0].get(
+            "preview_url"
+        )  # First track as most played
 
-    pages.append({
-        "type": "listening_mins",
-        "data": {
-            "total_minutes": round(total_listening_minutes),
-            "audio_url": most_played_track_url,  
-            "color": "#FF5733"  # Orange
+    pages.append(
+        {
+            "type": "listening_mins",
+            "data": {
+                "total_minutes": round(total_listening_minutes),
+                "audio_url": most_played_track_url,
+                "color": "#FF5733",  # Orange
+            },
         }
-    })
+    )
 
     # Save story in the database
-    story = Story(
+    start_date = None
+    end_date = datetime.now()
+    if time_period == "short_term":
+        start_date = datetime.now() - timedelta(weeks=4)
+    elif time_period == "medium_term":
+        start_date = datetime.now() - timedelta(weeks=24)
+    elif time_period == "long_term":
+        start_date = datetime.now() - timedelta(weeks=52)
+
+    # print(start_date, end_date, pages)
+    story = Story.objects.create(
         user_id=spotify.me()["id"],
         start_date=start_date,
         end_date=end_date,
-        pages=pages  # JSON field
+        pages=pages,  # JSON field
     )
     story.save()
 
@@ -198,7 +264,7 @@ def create_story(request):
     return JsonResponse({"message": "Story created successfully", "story_id": story.id})
 
 
-def send_story(request, story_id):
+def get_story(request, story_id):
     story = None
     try:
         story = Story.objects.filter(id=story_id).first()
@@ -221,11 +287,18 @@ def home(request):
     return Response(request, "home", {"user": spotify.me()})
 
 
-def play(request, id):
+def play(request, story_id):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
 
-    return Response(request, "play", {})
+    story = None
+    try:
+        story = Story.objects.filter(id=story_id).first()
+    except Exception:
+        print("REQUESTED STORY DOES NOT EXIST")
+        return "Story could not be found"
+
+    return Response(request, "play", {"story_data": story.pages})
 
 
 def account(request):
@@ -240,6 +313,7 @@ def spotify_login(request):
     auth_manager = spotipy.oauth2.SpotifyOAuth(
         cache_handler=cache_handler,
         show_dialog=True,
+        scope="user-top-read user-read-recently-played",
     )
 
     if request.GET.get("code"):
