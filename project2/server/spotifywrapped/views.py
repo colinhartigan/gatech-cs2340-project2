@@ -262,17 +262,6 @@ def create_story(request):
     return JsonResponse({"message": "Story created successfully", "story_id": story.id})
 
 
-def get_story(request, story_id):
-    story = None
-    try:
-        story = Story.objects.filter(id=story_id).first()
-    except Exception:
-        print("REQUESTED STORY DOES NOT EXIST")
-        return "Story could not be found"
-
-    return Response(request, "story", {"stories": stories})
-
-
 # Create your views here.
 def index(request):
     return Response(request, "landing_page", {})
@@ -292,6 +281,8 @@ def play(request, story_id):
     story = None
     try:
         story = Story.objects.filter(id=story_id).first()
+        if story is None:
+            raise Exception("No such story")
     except Exception:
         print("REQUESTED STORY DOES NOT EXIST")
         return "Story could not be found"
