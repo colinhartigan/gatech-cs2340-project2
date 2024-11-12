@@ -71,7 +71,7 @@ def create_story(request):
             "type": "intro",
             "data": {
                 "audio_url": recommended_intro_track,
-                "color": "#FFD700",  # Gold
+                "user": spotify.me(),
                 "time_period": time_period_humanized,
             },
         }
@@ -138,7 +138,6 @@ def create_story(request):
                     ],
                     "audio_url": top_songs_audio_url,
                 },
-                "color": "#1DB954",  # Spotify Green
             }
         )
 
@@ -184,7 +183,6 @@ def create_story(request):
                             if artist["audio_url"]
                         ]
                     ),  # Random audio URL from popular tracks
-                    "color": "#FF69B4",  # Hot Pink
                 },
             }
         )
@@ -192,7 +190,9 @@ def create_story(request):
     # Top Genres Page (Aggregated from top tracks)
     genres = set()
     for track in top_tracks["items"]:
-        for genre in track["artists"][0].get("genres", []):
+        artist_simple = track["artists"][0]
+        artist = spotify.artist(artist_simple["id"])
+        for genre in artist.get("genres", []):
             genres.add(genre)
 
     genre_audio_url = None
@@ -214,7 +214,6 @@ def create_story(request):
                     "genres": list(genres),
                     "audio_url": genre_audio_url
                     or "genre_audio_url_placeholder",  # Use found audio URL or placeholder
-                    "color": "#6495ED",  # Soft Blue
                 },
             }
         )
@@ -236,7 +235,6 @@ def create_story(request):
             "data": {
                 "total_minutes": round(total_listening_minutes),
                 "audio_url": most_played_track_url,
-                "color": "#FF5733",  # Orange
             },
         }
     )
