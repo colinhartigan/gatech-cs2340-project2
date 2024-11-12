@@ -31,14 +31,11 @@ def create_story(request):
 
 
 def send_story(request, story_id):
-    story = None
-    try:
-        story = Story.objects.filter(id=story_id).first()
-    except Exception:
-        print("REQUESTED STORY DOES NOT EXIST")
-        return "Story could not be found"
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+    stories = Story.objects.filter(user_id=request.me()['id'])
 
-    return Response(request, "story", {"story_info": story.pages})
+    return Response(request, "story", {"stories": stories})
 
 
 # Create your views here.
@@ -98,7 +95,7 @@ def logout(request):
 def delete_account(request):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
-
+    
     try:
         stories = Story.objects.filter(user_id=spotify.me()["id"])
 
