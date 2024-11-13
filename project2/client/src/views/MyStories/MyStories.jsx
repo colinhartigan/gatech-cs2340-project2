@@ -1,5 +1,5 @@
 import { NavigationContext } from "@django-bridge/react";
-import { Button, Checkbox, Container, Stack, Tabs, Text, Title, Group, SimpleGrid } from "@mantine/core";
+import { Anchor, Container, Stack, Title, Group, SimpleGrid } from "@mantine/core";
 import { useContext, useState } from "react";
 import { FaExclamation, FaUser } from "react-icons/fa6";
 import Shell from "../../components/Shell";

@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlparse
 
 import spotipy
 from django.contrib import messages
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse, HttpResponseNotFound
 from django.shortcuts import HttpResponseRedirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
@@ -286,7 +286,7 @@ def play(request, story_id):
             raise Exception("No such story")
     except Exception:
         print("REQUESTED STORY DOES NOT EXIST")
-        return "Story could not be found"
+        return HttpResponseNotFound("Requested story does not exist")
 
     return Response(request, "play", {"story_data": story.pages})
 
