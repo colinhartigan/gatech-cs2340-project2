@@ -53,24 +53,21 @@ def create_story(request):
         )
 
     # Use the Recommendations API to get random popular songs
-    recommended_tracks = spotify.recommendations(
-        seed_genres=["pop", "rock", "hip-hop", "country"], limit=10
-    )
+    # recommended_tracks = spotify.recommendations(
+    #     seed_genres=["pop", "rock", "hip-hop", "country"], limit=10
+    # )
+    top_tracks = spotify.current_user_top_tracks(time_range=time_period, limit=5)
 
     # Select a random track with a preview URL
     recommended_intro_track = random.choice(
-        [
-            track["preview_url"]
-            for track in recommended_tracks["tracks"]
-            if track["preview_url"]
-        ]
+        [track for track in top_tracks["items"] if track["preview_url"]]
     )
 
     pages = [
         {
             "type": "intro",
             "data": {
-                "audio_url": recommended_intro_track,
+                "audio": recommended_intro_track,
                 "user": spotify.me(),
                 "time_period": time_period_humanized,
             },
@@ -78,7 +75,6 @@ def create_story(request):
     ]
 
     # Top Songs Page
-    top_tracks = spotify.current_user_top_tracks(time_range=time_period, limit=5)
     if top_tracks["items"]:
         # Randomly select an audio URL from the top songs
         top_songs_audio_url = random.choice(
