@@ -1,7 +1,7 @@
 import json
 import os
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from urllib.parse import parse_qs, urlparse
 
 import spotipy
@@ -11,6 +11,7 @@ from django.shortcuts import HttpResponseRedirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django_bridge.response import Response
+from django.core.serializers.json import DjangoJSONEncoder
 from dotenv import load_dotenv
 
 from .models import Story
@@ -346,6 +347,18 @@ def my_stories(request):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
 
-    stories = Story.objects.all().values("user_id", "start_date", "end_date").filter(user_id=spotify.me()['id'])
+    story_list = Story.objects.filter(user_id=spotify.me()['id'])
+    stories = []
+    
+    for story in story_list:
+        stories.append(
+            {
+                "id":story.id, 
+                "user_id": story.user_id, 
+                "start_date": story.start_date.strftime("%m/%d/%Y"), 
+                "end_date": story.end_date.strftime("%m/%d/%Y"),
+            }
+        )
+
     
     return Response(request, "me", {"user": spotify.me(), "stories": stories})

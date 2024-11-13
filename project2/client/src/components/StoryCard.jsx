@@ -1,6 +1,6 @@
 import { Card, Image, Stack, Text } from "@mantine/core";
 
-export default function StoryCard({ name="blank", start_time="Nov 12, 2024" }) {
+export default function StoryCard({ name="blank", start_time="Nov 12, 2024", end_time="Nov 13 2024" }) {
     return (
         <Card shadow='sm' padding='lg' radius='md' withBorder component='a'>
             <Card.Section>
@@ -15,7 +15,7 @@ export default function StoryCard({ name="blank", start_time="Nov 12, 2024" }) {
                     Summer Salt, Porter Robinson, Fred again..
                 </Text>
                 <Text size='xs' c='dimmed' mt='md'>
-                    {start_time}
+                    {start_time}-{end_time}
                 </Text>
             </Stack>
         </Card>
