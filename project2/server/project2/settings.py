@@ -139,7 +139,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "project2-2rin.onrender.com"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "project2-979r.onrender.com"]
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [DJANGO_BRIDGE["VITE_BUNDLE_DIR"]]
