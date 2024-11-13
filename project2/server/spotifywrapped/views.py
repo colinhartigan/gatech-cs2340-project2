@@ -341,3 +341,11 @@ def delete_account(request):
     request.session.clear()
 
     return JsonResponse({"message": "Account deleted"})
+
+def my_stories(request):
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+
+    stories = Story.objects.all().values("user_id", "start_date", "end_date").filter(user_id=spotify.me()['id'])
+    
+    return Response(request, "me", {"user": spotify.me(), "stories": stories})
