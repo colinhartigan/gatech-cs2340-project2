@@ -12,4 +12,5 @@ urlpatterns = [
     path("logout", views.logout, name="logout"),
     path("api/story/create", views.create_story, name="create"),
     path("api/account/delete", views.delete_account, name="delete_account"),
+    path("me", views.my_stories, name="me")
 ]
