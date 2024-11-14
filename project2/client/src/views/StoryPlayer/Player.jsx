@@ -1,7 +1,7 @@
 import { NavigationContext } from "@django-bridge/react";
 import { Box, Center, CloseButton, Group, MantineProvider, Progress, Stack, Text } from "@mantine/core";
 import { useContext, useEffect, useState } from "react";
-import { IntroPages } from "../../components/StoryPages";
+import { IntroPages, TopSongs } from "../../components/StoryPages";
 
 export default function PlayerView({ story_data }) {
     const { navigate } = useContext(NavigationContext);
@@ -81,7 +81,10 @@ export default function PlayerView({ story_data }) {
 
                             {/* slide container */}
                             <Box miw='100%' mih='100%' w='100%' h='100%' pos='relative'>
-                                <IntroPages page_data={story_data[0].data} />
+                                {slide === 0 && <IntroPages page_data={story_data[0].data} />}
+                                {[1, 2].includes(slide) && (
+                                    <TopSongs index={slide - 1} page_data={story_data[1].data} />
+                                )}
                             </Box>
                         </Box>
                     </Box>

@@ -93,14 +93,14 @@ def create_story(request):
                         {
                             "name": track["name"],
                             "id": track["id"],
-                            "album": track[
-                                "album"
-                            ],  # Complete album data (name, id, images, release date, etc.)
+                            "album": spotify.album(
+                                track["album"]["id"]
+                            ),  # Complete album data (name, id, images, release date, etc.)
                             "cover_image": track["album"]["images"][0][
                                 "url"
                             ],  # Main album cover image
-                            "artists": track[
-                                "artists"
+                            "artists": [
+                                spotify.artist(i["id"]) for i in track["artists"]
                             ],  # All artist data (name, id, external_urls, etc.)
                             "available_markets": track[
                                 "available_markets"
