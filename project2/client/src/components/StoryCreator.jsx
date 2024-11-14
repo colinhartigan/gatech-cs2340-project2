@@ -1,7 +1,11 @@
+import { NavigationContext } from "@django-bridge/react";
 import { Button, Group, Modal, SegmentedControl, Stack, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
+import { useContext, useState } from "react";
 
 export default function StoryCreator({ open, onClose }) {
+    const { navigate } = useContext(NavigationContext);
+
     const form = useForm({
         mode: "controlled",
         initialValues: {
@@ -9,11 +13,14 @@ export default function StoryCreator({ open, onClose }) {
         },
     });
 
+    const [loading, setLoading] = useState(false);
+
     return (
         <>
             <Modal opened={open} onClose={onClose} title='Create a story' centered>
                 <form
                     onSubmit={form.onSubmit((values) => {
+                        setLoading(true);
                         console.log(values);
                         fetch("/api/story/create", {
                             method: "POST",
@@ -26,6 +33,7 @@ export default function StoryCreator({ open, onClose }) {
                             .then((data) => {
                                 console.log(data);
                                 // then redirect to player with the returned ID
+                                navigate(`/play/${data.story_id}`);
                             });
                     })}
                 >
@@ -47,7 +55,7 @@ export default function StoryCreator({ open, onClose }) {
                         ></SegmentedControl>
 
                         <Group justify='center' mt='md' w='100%'>
-                            <Button type='submit' w='100%' size='lg'>
+                            <Button type='submit' w='100%' size='lg' loading={loading}>
                                 Go
                             </Button>
                         </Group>
