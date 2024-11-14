@@ -351,12 +351,20 @@ def my_stories(request):
     stories = []
     
     for story in story_list:
+        top_artists = story.pages[2]['data']['artists']
+        artist_names = []
+        for artist in top_artists:
+            artist_names.append(artist['name'])
+        top_songs = story.pages[1]['data']['tracks']
+        cover= top_songs[random.randint(0,4)]['cover_image']
         stories.append(
             {
                 "id":story.id, 
                 "user_id": story.user_id, 
                 "start_date": story.start_date.strftime("%m/%d/%Y"), 
                 "end_date": story.end_date.strftime("%m/%d/%Y"),
+                "top_artists": artist_names,
+                "album_cover": cover,
             }
         )
 

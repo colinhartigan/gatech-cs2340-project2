@@ -22,7 +22,7 @@ export default function MyStoriesView({ user, stories }) {
                         <SimpleGrid cols={{ base: 1, md: 3 }}>
                             {
                                 stories.map((story) => (
-                                    <StoryCard id={story.id} name={user.display_name} start_time={story.start_date} end_time={story.end_date} />
+                                    <StoryCard id={story.id} name={user.display_name} start_time={story.start_date} end_time={story.end_date} top_artists={story.top_artists} album_cover={story.album_cover} />
                                 ))
                             }
                         </SimpleGrid>
