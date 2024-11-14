@@ -253,6 +253,7 @@ def create_story(request):
     # print(start_date, end_date, pages)
     story = Story.objects.create(
         user_id=spotify.me()["id"],
+        user_name=spotify.me()["display_name"],
         start_date=start_date,
         end_date=end_date,
         pages=pages,  # JSON field
@@ -271,8 +272,14 @@ def index(request):
 def home(request):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
-
-    return Response(request, "home", {"user": spotify.me()})
+    
+    story_list = Story.objects.filter(user_id=spotify.me()['id'])
+    stories = create_story_list(story_list, 3)
+    
+    other_story_list = Story.objects.exclude(user_id=spotify.me()['id'])
+    other_stories = create_story_list(other_story_list, 3)
+    
+    return Response(request, "home", {"user": spotify.me(), "stories": stories, "other_stories": other_stories})
 
 
 def play(request, story_id):
@@ -348,25 +355,32 @@ def my_stories(request):
         return HttpResponseRedirect("/")
 
     story_list = Story.objects.filter(user_id=spotify.me()['id'])
+    stories = create_story_list(story_list, 50)
+
+    
+    return Response(request, "me", {"user": spotify.me(), "stories": stories})
+
+
+def create_story_list(story_list, max_len):
     stories = []
     
-    for story in story_list:
-        top_artists = story.pages[2]['data']['artists']
+    for n in range(min(len(story_list), max_len)):
+        i = random.randint(0,min(len(story_list), max_len)-1)
+        top_artists = story_list[i].pages[2]['data']['artists']
         artist_names = []
         for artist in top_artists:
             artist_names.append(artist['name'])
-        top_songs = story.pages[1]['data']['tracks']
+        top_songs = story_list[i].pages[1]['data']['tracks']
         cover= top_songs[random.randint(0,4)]['cover_image']
         stories.append(
             {
-                "id":story.id, 
-                "user_id": story.user_id, 
-                "start_date": story.start_date.strftime("%m/%d/%Y"), 
-                "end_date": story.end_date.strftime("%m/%d/%Y"),
+                "id":story_list[i].id,
+                "user_id": story_list[i].user_id,
+                "user_name": story_list[i].user_name, 
+                "start_date": story_list[i].start_date.strftime("%m/%d/%Y"), 
+                "end_date": story_list[i].end_date.strftime("%m/%d/%Y"),
                 "top_artists": artist_names,
                 "album_cover": cover,
             }
         )
-
-    
-    return Response(request, "me", {"user": spotify.me(), "stories": stories})
+    return stories
