@@ -274,16 +274,14 @@ def home(request):
     
     user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
     me = get_from_url(user.refresh_token, "me")
-    print(me)
-#    story_list = Story.objects.filter(user_id=spotify.me()['id'])
-#    stories = create_story_list(story_list, 3)
-#    
-#    other_story_list = Story.objects.exclude(user_id=spotify.me()['id'])
-#    other_stories = create_story_list(other_story_list, 3)
-#    
-#    return Response(request, "home", {"user": spotify.me(), "stories": stories, "other_stories": other_stories})
-    return HttpResponseRedirect("/")
-
+    
+    story_list = Story.objects.filter(user_id=me['id'])
+    stories = create_story_list(story_list, 3)
+    
+    other_story_list = Story.objects.exclude(user_id=me['id'])
+    other_stories = create_story_list(other_story_list, 3)
+    
+    return Response(request, "home", {"user": me, "stories": stories, "other_stories": other_stories})
 
 def play(request, story_id):
     if not (spotify := get_spotify(request)):
