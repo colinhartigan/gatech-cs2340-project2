@@ -14,7 +14,8 @@ from django_bridge.response import Response
 from django.core.serializers.json import DjangoJSONEncoder
 from dotenv import load_dotenv
 
-from .models import Story
+from .models import Story, SpotifyUser
+from .utils import request_token, get_params, get_from_url
 
 load_dotenv()
 
@@ -266,16 +267,22 @@ def index(request):
 
 
 def home(request):
-    if not (spotify := get_spotify(request)):
+    try:
+        request.session['user_id']
+    except Exception:
         return HttpResponseRedirect("/")
     
-    story_list = Story.objects.filter(user_id=spotify.me()['id'])
-    stories = create_story_list(story_list, 3)
-    
-    other_story_list = Story.objects.exclude(user_id=spotify.me()['id'])
-    other_stories = create_story_list(other_story_list, 3)
-    
-    return Response(request, "home", {"user": spotify.me(), "stories": stories, "other_stories": other_stories})
+    user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
+    me = get_from_url(user.refresh_token, "me")
+    print(me)
+#    story_list = Story.objects.filter(user_id=spotify.me()['id'])
+#    stories = create_story_list(story_list, 3)
+#    
+#    other_story_list = Story.objects.exclude(user_id=spotify.me()['id'])
+#    other_stories = create_story_list(other_story_list, 3)
+#    
+#    return Response(request, "home", {"user": spotify.me(), "stories": stories, "other_stories": other_stories})
+    return HttpResponseRedirect("/")
 
 
 def play(request, story_id):
@@ -302,27 +309,20 @@ def account(request):
 
 
 def spotify_login(request):
-    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
-    auth_manager = spotipy.oauth2.SpotifyOAuth(
-        cache_handler=cache_handler,
-        show_dialog=True,
-        scope="user-top-read user-read-recently-played",
-    )
-
     if request.GET.get("code"):
-        print("got code")
-        # Step 2. Being redirected from Spotify auth page
-        auth_manager.get_access_token(request.GET.get("code"))
+        code = request.GET['code']
+        if SpotifyUser.objects.filter(user_code=code).first() is None:
+            refresh_token = request_token(code)
+            user = SpotifyUser.objects.create(user_code=code, refresh_token=refresh_token)
+            user.save()
+            request.session['user_id'] = user.id
+        else:
+            request.session['user_id'] = SpotifyUser.objects.filter(user_code=code).first().id
         return HttpResponseRedirect("/home")
-
-    if not auth_manager.validate_token(cache_handler.get_cached_token()):
-        print("not signed in")
-        # Step 1. Display sign in link when no token
-        auth_url = auth_manager.get_authorize_url()
-        return HttpResponseRedirect(auth_url)
-    print("we good")
-    # Step 3. Signed in, redirect
-    return HttpResponseRedirect("/home")
+    # https://accounts.spotify.com/en/authorize?client_id=4f72965250834da3895afeb6abe635c1&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8000%2Fspotify-connect&scope=user-top-read+user-read-recently-played&show_dialog=True
+    # https://accounts.spotify.com/en/authorize?client_id=4f72965250834da3895afeb6abe635c1&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8000%2Fspotify-connect&scope=user-top-read+user-read-recently-played
+    params = get_params(request)
+    return HttpResponseRedirect(f"https://accounts.spotify.com/en/authorize?{params}")
 
 
 def logout(request):
