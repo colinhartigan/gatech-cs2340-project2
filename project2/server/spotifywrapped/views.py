@@ -1,16 +1,17 @@
 import json
 import os
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from urllib.parse import parse_qs, urlparse
 
 import spotipy
 from django.contrib import messages
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse, HttpResponseNotFound
 from django.shortcuts import HttpResponseRedirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django_bridge.response import Response
+from django.core.serializers.json import DjangoJSONEncoder
 from dotenv import load_dotenv
 
 from .models import Story
@@ -248,6 +249,7 @@ def create_story(request):
     # print(start_date, end_date, pages)
     story = Story.objects.create(
         user_id=spotify.me()["id"],
+        user_name=spotify.me()["display_name"],
         start_date=start_date,
         end_date=end_date,
         pages=pages,  # JSON field
@@ -258,17 +260,6 @@ def create_story(request):
     return JsonResponse({"message": "Story created successfully", "story_id": story.id})
 
 
-def get_story(request, story_id):
-    story = None
-    try:
-        story = Story.objects.filter(id=story_id).first()
-    except Exception:
-        print("REQUESTED STORY DOES NOT EXIST")
-        return "Story could not be found"
-
-    return Response(request, "story", {"story_info": story.pages})
-
-
 # Create your views here.
 def index(request):
     return Response(request, "landing_page", {})
@@ -277,8 +268,14 @@ def index(request):
 def home(request):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
-
-    return Response(request, "home", {"user": spotify.me()})
+    
+    story_list = Story.objects.filter(user_id=spotify.me()['id'])
+    stories = create_story_list(story_list, 3)
+    
+    other_story_list = Story.objects.exclude(user_id=spotify.me()['id'])
+    other_stories = create_story_list(other_story_list, 3)
+    
+    return Response(request, "home", {"user": spotify.me(), "stories": stories, "other_stories": other_stories})
 
 
 def play(request, story_id):
@@ -288,9 +285,11 @@ def play(request, story_id):
     story = None
     try:
         story = Story.objects.filter(id=story_id).first()
+        if story is None:
+            raise Exception("No such story")
     except Exception:
         print("REQUESTED STORY DOES NOT EXIST")
-        return "Story could not be found"
+        return HttpResponseNotFound("Requested story does not exist")
 
     return Response(request, "play", {"story_data": story.pages})
 
@@ -334,7 +333,7 @@ def logout(request):
 def delete_account(request):
     if not (spotify := get_spotify(request)):
         return HttpResponseRedirect("/")
-
+    
     try:
         stories = Story.objects.filter(user_id=spotify.me()["id"])
 
@@ -346,3 +345,38 @@ def delete_account(request):
     request.session.clear()
 
     return JsonResponse({"message": "Account deleted"})
+
+def my_stories(request):
+    if not (spotify := get_spotify(request)):
+        return HttpResponseRedirect("/")
+
+    story_list = Story.objects.filter(user_id=spotify.me()['id'])
+    stories = create_story_list(story_list, 50)
+
+    
+    return Response(request, "me", {"user": spotify.me(), "stories": stories})
+
+
+def create_story_list(story_list, max_len):
+    stories = []
+    
+    for n in range(min(len(story_list), max_len)):
+        i = random.randint(0,min(len(story_list), max_len)-1)
+        top_artists = story_list[i].pages[2]['data']['artists']
+        artist_names = []
+        for artist in top_artists:
+            artist_names.append(artist['name'])
+        top_songs = story_list[i].pages[1]['data']['tracks']
+        cover= top_songs[random.randint(0,4)]['cover_image']
+        stories.append(
+            {
+                "id":story_list[i].id,
+                "user_id": story_list[i].user_id,
+                "user_name": story_list[i].user_name, 
+                "start_date": story_list[i].start_date.strftime("%m/%d/%Y"), 
+                "end_date": story_list[i].end_date.strftime("%m/%d/%Y"),
+                "top_artists": artist_names,
+                "album_cover": cover,
+            }
+        )
+    return stories
