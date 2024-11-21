@@ -139,7 +139,7 @@ def create_story(request):
         # Get a popular track for each artist
         artists_data = []
         for artist in top_artists["items"]:
-            popular_tracks = get_from_url(user.refresh_token, f"artists/{artist["id"]}/top-tracks")
+            popular_tracks = get_from_url(user.refresh_token, f"artists/{artist['id']}/top-tracks")
             popular_track_url = None
             if popular_tracks["tracks"]:
                 # Choose the first available preview URL from the popular tracks
@@ -183,7 +183,7 @@ def create_story(request):
     genres = set()
     for track in top_tracks["items"]:
         artist_simple = track["artists"][0]
-        artist = get_from_url(user.refresh_token, f"artists/{artist_simple["id"]}")
+        artist = get_from_url(user.refresh_token, f"artists/{artist_simple['id']}")
         for genre in artist.get("genres", []):
             genres.add(genre)
 
@@ -193,7 +193,7 @@ def create_story(request):
         selected_genre = random.choice(list(genres))
 
         # Search for a track in that genre and use its preview URL
-        genre_tracks = get_from_url(user.refresh_token, f"search/q={urlencode(f"genre:{selected_genre}")}&type=track&limit=1")
+        genre_tracks = get_from_url(user.refresh_token, f"search?q={selected_genre}&type=track&limit=1")
         if genre_tracks["tracks"]["items"]:
             genre_audio_url = genre_tracks["tracks"]["items"][0].get("preview_url")
 
@@ -268,7 +268,6 @@ def home(request):
     me = get_from_url(user.refresh_token, "me")
     story_list = Story.objects.filter(user_id=me['id'])
     stories = create_story_list(story_list, 3)
-    
     other_story_list = Story.objects.exclude(user_id=me['id'])
     other_stories = create_story_list(other_story_list, 3)
     
