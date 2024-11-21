@@ -2,7 +2,7 @@ import json
 import os
 import random
 from datetime import datetime, timedelta, date
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlparse, urlencode
 
 import spotipy
 from django.contrib import messages
@@ -20,25 +20,19 @@ from .utils import request_token, get_params, get_from_url
 load_dotenv()
 
 
-def get_spotify(request, scope=""):
-    cache_handler = spotipy.cache_handler.DjangoSessionCacheHandler(request)
-    auth_manager = spotipy.oauth2.SpotifyOAuth(cache_handler=cache_handler, scope=scope)
-    if not auth_manager.validate_token(cache_handler.get_cached_token()):
-        return None
-
-    spotify = spotipy.Spotify(auth_manager=auth_manager)
-    return spotify
-
-
 @method_decorator(csrf_exempt, name="dispatch")
 def create_story(request):
     # request: time period
     if request.method != "POST":
         return HttpResponseBadRequest("Invalid request method")
 
-    spotify = get_spotify(request)
-    if not spotify:
+    try:
+        request.session['user_id']
+    except Exception:
         return HttpResponseRedirect("/")
+    
+    user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
+    me = get_from_url(user.refresh_token, "me")
 
     # Parse JSON body for time period
     try:
@@ -58,7 +52,7 @@ def create_story(request):
     # recommended_tracks = spotify.recommendations(
     #     seed_genres=["pop", "rock", "hip-hop", "country"], limit=10
     # )
-    top_tracks = spotify.current_user_top_tracks(time_range=time_period, limit=5)
+    top_tracks = get_from_url(user.refresh_token, f"me/top/tracks?time_range={time_period}&limit=5")
 
     # Select a random track with a preview URL
     recommended_intro_track = random.choice(
@@ -70,7 +64,7 @@ def create_story(request):
             "type": "intro",
             "data": {
                 "audio": recommended_intro_track,
-                "user": spotify.me(),
+                "user": me,
                 "time_period": time_period_humanized,
             },
         }
@@ -140,12 +134,12 @@ def create_story(request):
         )
 
     # Top Artists Page
-    top_artists = spotify.current_user_top_artists(time_range=time_period, limit=5)
+    top_artists = get_from_url(user.refresh_token, f"me/top/artists?time_range={time_period}&limit=5")
     if top_artists["items"]:
         # Get a popular track for each artist
         artists_data = []
         for artist in top_artists["items"]:
-            popular_tracks = spotify.artist_top_tracks(artist["id"])
+            popular_tracks = get_from_url(user.refresh_token, f"artists/{artist["id"]}/top-tracks")
             popular_track_url = None
             if popular_tracks["tracks"]:
                 # Choose the first available preview URL from the popular tracks
@@ -189,7 +183,7 @@ def create_story(request):
     genres = set()
     for track in top_tracks["items"]:
         artist_simple = track["artists"][0]
-        artist = spotify.artist(artist_simple["id"])
+        artist = get_from_url(user.refresh_token, f"artists/{artist_simple["id"]}")
         for genre in artist.get("genres", []):
             genres.add(genre)
 
@@ -199,9 +193,7 @@ def create_story(request):
         selected_genre = random.choice(list(genres))
 
         # Search for a track in that genre and use its preview URL
-        genre_tracks = spotify.search(
-            q=f"genre:{selected_genre}", type="track", limit=1
-        )
+        genre_tracks = get_from_url(user.refresh_token, f"search/q={urlencode(f"genre:{selected_genre}")}&type=track&limit=1")
         if genre_tracks["tracks"]["items"]:
             genre_audio_url = genre_tracks["tracks"]["items"][0].get("preview_url")
 
@@ -219,7 +211,7 @@ def create_story(request):
     # Calculate Listening Minutes and add Listening Minutes Page
     total_listening_minutes = sum(
         track["track"]["duration_ms"] / (1000 * 60)
-        for track in spotify.current_user_recently_played(limit=50)["items"]
+        for track in get_from_url(user.refresh_token, f"me/player/recently-played?limit=50")["items"]
     )
     most_played_track_url = None
     if top_tracks["items"]:
@@ -249,8 +241,8 @@ def create_story(request):
 
     # print(start_date, end_date, pages)
     story = Story.objects.create(
-        user_id=spotify.me()["id"],
-        user_name=spotify.me()["display_name"],
+        user_id=me["id"],
+        user_name=me["display_name"],
         start_date=start_date,
         end_date=end_date,
         pages=pages,  # JSON field
@@ -274,7 +266,6 @@ def home(request):
     
     user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
     me = get_from_url(user.refresh_token, "me")
-    
     story_list = Story.objects.filter(user_id=me['id'])
     stories = create_story_list(story_list, 3)
     
@@ -284,8 +275,6 @@ def home(request):
     return Response(request, "home", {"user": me, "stories": stories, "other_stories": other_stories})
 
 def play(request, story_id):
-    if not (spotify := get_spotify(request)):
-        return HttpResponseRedirect("/")
 
     story = None
     try:
@@ -300,10 +289,15 @@ def play(request, story_id):
 
 
 def account(request):
-    if not (spotify := get_spotify(request)):
+    try:
+        request.session['user_id']
+    except Exception:
         return HttpResponseRedirect("/")
+    
+    user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
+    me = get_from_url(user.refresh_token, "me")
 
-    return Response(request, "account", {"user": spotify.me()})
+    return Response(request, "account", {"user": me})
 
 
 def spotify_login(request):
@@ -317,8 +311,7 @@ def spotify_login(request):
         else:
             request.session['user_id'] = SpotifyUser.objects.filter(user_code=code).first().id
         return HttpResponseRedirect("/home")
-    # https://accounts.spotify.com/en/authorize?client_id=4f72965250834da3895afeb6abe635c1&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8000%2Fspotify-connect&scope=user-top-read+user-read-recently-played&show_dialog=True
-    # https://accounts.spotify.com/en/authorize?client_id=4f72965250834da3895afeb6abe635c1&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A8000%2Fspotify-connect&scope=user-top-read+user-read-recently-played
+    
     params = get_params(request)
     return HttpResponseRedirect(f"https://accounts.spotify.com/en/authorize?{params}")
 
@@ -329,11 +322,16 @@ def logout(request):
 
 
 def delete_account(request):
-    if not (spotify := get_spotify(request)):
+    try:
+        request.session['user_id']
+    except Exception:
         return HttpResponseRedirect("/")
     
+    user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
+    me = get_from_url(user.refresh_token, "me")
+    
     try:
-        stories = Story.objects.filter(user_id=spotify.me()["id"])
+        stories = Story.objects.filter(user_id=me["id"])
 
         for s in stories:
             s.delete()
@@ -345,14 +343,19 @@ def delete_account(request):
     return JsonResponse({"message": "Account deleted"})
 
 def my_stories(request):
-    if not (spotify := get_spotify(request)):
+    try:
+        request.session['user_id']
+    except Exception:
         return HttpResponseRedirect("/")
+    
+    user = SpotifyUser.objects.filter(id=request.session['user_id']).first()
+    me = get_from_url(user.refresh_token, "me")
 
-    story_list = Story.objects.filter(user_id=spotify.me()['id'])
+    story_list = Story.objects.filter(user_id=me['id'])
     stories = create_story_list(story_list, 50)
 
     
-    return Response(request, "me", {"user": spotify.me(), "stories": stories})
+    return Response(request, "me", {"user": me, "stories": stories})
 
 
 def create_story_list(story_list, max_len):
