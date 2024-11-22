@@ -1,7 +1,7 @@
 import { NavigationContext } from "@django-bridge/react";
 import { Box, Center, CloseButton, Group, MantineProvider, Progress, Stack, Text } from "@mantine/core";
 import { useContext, useEffect, useState } from "react";
-import { IntroPages, TopSongs } from "../../components/StoryPages";
+import { IntroPages, Summary, TopArtists, TopGenres, TopSongs } from "../../components/StoryPages";
 
 export default function PlayerView({ story_data }) {
     const { navigate } = useContext(NavigationContext);
@@ -26,27 +26,27 @@ export default function PlayerView({ story_data }) {
         // force dark mode on this page only
         <MantineProvider forceColorScheme='dark'>
             {/* <Container size='md' h='100vh' w='100%'> */}
-            <Center h='100vh' w='100%' bg='dark.9'>
+            <Box h='100vh' w='100%' bg='dark.9'>
                 {story_data !== null && (
-                    <Box pos='relative' w='100%' h='100%' maw='800px' bg='rgb(0,0,0,1)'>
+                    <Box pos='relative' w='100%' h='100%' bg='rgb(0,0,0,1)'>
                         {/* top bar stuff */}
-                        <Box
+                        <Center
                             pos='absolute'
                             top={0}
-                            miw='100%'
+                            w='100%'
                             h='auto'
                             p='lg'
                             style={{ zIndex: 100 }}
                             bg='linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 100%)'
                         >
-                            <Stack w='100%' gap='sm'>
+                            <Stack w='100%' gap='sm' maw='800px'>
                                 <Group grow gap={5}>
                                     {[...Array(8)].map((_, i) => (
-                                        <Progress value={i < slide ? 100 : 0} size='xs' color='white' key={i} />
+                                        <Progress value={i <= slide ? 100 : 0} size='xs' color='white' key={i} />
                                     ))}
                                 </Group>
                                 <Group justify='space-between' align='center' c='white'>
-                                    <Text size='xl'>{story_data[0].data.user.display_name}&apos;s wrap</Text>
+                                    <Text size='xl'>{story_data.intro.user.display_name}&apos;s wrap</Text>
                                     <CloseButton
                                         variant='transparent'
                                         size='md'
@@ -55,7 +55,7 @@ export default function PlayerView({ story_data }) {
                                     />
                                 </Group>
                             </Stack>
-                        </Box>
+                        </Center>
 
                         {/* where the magic happens */}
                         <Box pos='relative' w='100%' h='100%'>
@@ -80,16 +80,23 @@ export default function PlayerView({ story_data }) {
                             />
 
                             {/* slide container */}
-                            <Box miw='100%' mih='100%' w='100%' h='100%' pos='relative'>
-                                {slide === 0 && <IntroPages page_data={story_data[0].data} />}
+                            <Box mih='100%' w='100%' h='100%'>
+                                {slide === 0 && <IntroPages page_data={story_data.intro} />}
                                 {[1, 2].includes(slide) && (
-                                    <TopSongs index={slide - 1} page_data={story_data[1].data} />
+                                    <TopSongs index={slide - 1} page_data={story_data.top_songs} />
                                 )}
+                                {[3, 4].includes(slide) && (
+                                    <TopArtists index={slide - 3} page_data={story_data.top_artists} />
+                                )}
+                                {[5, 6].includes(slide) && (
+                                    <TopGenres index={slide - 5} page_data={story_data.top_genres} />
+                                )}
+                                {slide === 7 && <Summary index={slide - 8} page_data={story_data} />}
                             </Box>
                         </Box>
                     </Box>
                 )}
-            </Center>
+            </Box>
             {/* </Container> */}
         </MantineProvider>
     );

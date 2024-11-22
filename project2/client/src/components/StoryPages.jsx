@@ -1,5 +1,7 @@
-import { Avatar, Box, Center, Group, Image, Stack, Text, Title } from "@mantine/core";
+import { Avatar, Box, Center, Divider, Group, Image, Stack, Text, Title } from "@mantine/core";
+import { useViewportSize } from "@mantine/hooks";
 import { FaMusic } from "react-icons/fa6";
+import { Cell, Legend, Pie, PieChart } from "recharts";
 
 function Frame({ image_url, children }) {
     return (
@@ -14,6 +16,7 @@ function Frame({ image_url, children }) {
                 backgroundSize: "cover",
                 backgroundPosition: "center",
             }}
+            pos='relative'
         >
             {/* <Box  */}
             <Center
@@ -21,13 +24,14 @@ function Frame({ image_url, children }) {
                 mih='100%'
                 w='100%'
                 h='100%'
-                maw='100%'
                 p='lg'
                 style={{
                     backdropFilter: "blur(50px) brightness(80%)",
                 }}
             >
-                {children}
+                <Center w='100%' maw='800px' h='100%' mih='100%'>
+                    {children}
+                </Center>
             </Center>
         </Box>
     );
@@ -65,7 +69,7 @@ function TopSongs({ index, page_data }) {
                     <Title order={1} ta='center'>
                         Top track
                     </Title>
-                    <Image src={top_song.cover_image} w='80%' maw='600px' h='auto'></Image>
+                    <Image src={top_song.album.images[0].url} w='80%' maw='600px' h='auto'></Image>
 
                     <Stack gap='xs' align='center'>
                         <Text
@@ -73,6 +77,7 @@ function TopSongs({ index, page_data }) {
                             style={{
                                 fontSize: "1.6em",
                             }}
+                            fw={500}
                         >
                             {top_song.name}
                         </Text>
@@ -96,23 +101,44 @@ function TopSongs({ index, page_data }) {
                     style={{
                         overflow: "hidden",
                     }}
+                    m='lg'
                 >
                     <Title order={1} ta='center'>
                         Top 5 tracks
                     </Title>
 
-                    <Stack gap='md' align='start' w='100%' maw='100%'>
+                    <Stack
+                        gap='md'
+                        align='start'
+                        w='auto'
+                        maw='100%'
+                        style={{
+                            overflow: "hidden",
+                        }}
+                    >
                         {page_data.tracks.map((track, i) => (
                             <Group
                                 key={i}
                                 gap='xs'
+                                maw='100%'
                                 style={{
                                     flexWrap: "nowrap",
+                                    width: "100%",
+                                    overflow: "hidden",
                                 }}
                             >
-                                <Avatar radius={0} size='lg' src={track.cover_image} />
-                                <Stack gap={0}>
-                                    <Text size='xl' truncate='end' lineClamp='2'>
+                                <Avatar radius={0} size='lg' src={track.album.images[0].url} />
+                                <Stack gap={0} w='100%' maw='100%'>
+                                    <Text
+                                        size='xl'
+                                        style={{
+                                            width: "100%",
+                                            maxWidth: "100%",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap",
+                                        }}
+                                    >
                                         {track.name}
                                     </Text>
                                     <Text size='md'>{track.artists.map((artist) => artist.name).join(", ")}</Text>
@@ -126,4 +152,269 @@ function TopSongs({ index, page_data }) {
     );
 }
 
-export { IntroPages, TopSongs };
+function TopArtists({ index, page_data }) {
+    const top_artist = page_data.artists[0];
+
+    return (
+        <Frame image_url={""}>
+            {index == 0 && (
+                <Stack justify='center' align='center' gap='md' c='white'>
+                    <Title order={1} ta='center'>
+                        Top artist
+                    </Title>
+                    <Image src={top_artist.images[0].url} w='80%' maw='600px' h='auto' radius='sm'></Image>
+
+                    <Stack gap={0} align='center'>
+                        <Text
+                            ta='center'
+                            style={{
+                                fontSize: "1.6em",
+                            }}
+                        >
+                            {top_artist.name}
+                        </Text>
+                        <Group gap='xs'>
+                            <Text size='sm' ta='center'>
+                                {top_artist.genres.join(", ")}
+                            </Text>
+                        </Group>
+                    </Stack>
+                </Stack>
+            )}
+            {index == 1 && (
+                <Stack
+                    justify='center'
+                    align='center'
+                    gap='md'
+                    c='white'
+                    w='auto'
+                    maw='100%'
+                    style={{
+                        overflow: "hidden",
+                    }}
+                    p='lg'
+                >
+                    <Title order={1} ta='center'>
+                        Top 5 artists
+                    </Title>
+
+                    <Stack gap='md' align='start' w='100%' maw='100%'>
+                        {page_data.artists.map((artist, i) => (
+                            <Group
+                                key={i}
+                                gap='xs'
+                                style={{
+                                    flexWrap: "nowrap",
+                                }}
+                            >
+                                <Avatar radius='sm' size='lg' src={artist.images[0].url} />
+                                <Stack gap={0}>
+                                    <Text size='xl' truncate='end' lineClamp='2'>
+                                        {artist.name}
+                                    </Text>
+                                </Stack>
+                            </Group>
+                        ))}
+                    </Stack>
+                </Stack>
+            )}
+        </Frame>
+    );
+}
+
+function TopGenres({ index, page_data }) {
+    const sanitizedGenres = page_data.sanitized_genres;
+    const genres = page_data.genres;
+
+    const sanitizedGenreData = Object.keys(sanitizedGenres)
+        .map((genre, index) => {
+            return {
+                name: genre,
+                value: sanitizedGenres[genre],
+                color: "hsl(" + 360 * (index / Object.keys(sanitizedGenres).length) + ", 90%, 70%",
+            };
+        })
+        .sort((a, b) => b.value - a.value);
+
+    const genreTotal = Object.values(genres).reduce((acc, curr) => acc + curr, 0);
+    const genreData = Object.keys(genres)
+        .map((genre, index) => {
+            return {
+                name: genre,
+                value: ((genres[genre] / genreTotal) * 100).toFixed(0),
+                color: "hsl(" + 360 * (index / Object.keys(genres).length) + ", 90%, 70%",
+            };
+        })
+        .sort((a, b) => b.value - a.value);
+
+    const { width: viewportWidth } = useViewportSize();
+
+    return (
+        <Frame image_url={""}>
+            {index == 0 && sanitizedGenres && (
+                <Stack justify='center' align='center' gap='md' c='white'>
+                    <Stack justify='center' align='center' gap={0}>
+                        <Title order={1} ta='center'>
+                            Your genres
+                        </Title>
+                        <Text>at a glance</Text>
+                    </Stack>
+
+                    <PieChart
+                        width={viewportWidth - 20}
+                        height={300}
+                        style={{
+                            position: "relative",
+                        }}
+                    >
+                        <Pie data={sanitizedGenreData} dataKey='value' nameKey='name'>
+                            {sanitizedGenreData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.color} strokeOpacity='50%' />
+                            ))}
+                        </Pie>
+                        <Legend
+                            payload={sanitizedGenreData.map((genre) => {
+                                return {
+                                    value: genre.name,
+                                    type: "circle",
+                                    color: genre.color,
+                                };
+                            })}
+                        />
+                    </PieChart>
+                </Stack>
+            )}
+            {index == 1 && (
+                <Stack
+                    justify='center'
+                    align='center'
+                    gap='md'
+                    c='white'
+                    w='100%'
+                    maw='100%'
+                    style={{
+                        overflow: "hidden",
+                    }}
+                    p='lg'
+                >
+                    <Title order={1} ta='center'>
+                        More specifically...
+                    </Title>
+
+                    <Stack gap={0} align='start' w='100%' maw='100%'>
+                        {genreData.slice(0, 10).map((genre, i) => (
+                            <Group w='100%' justify='space-between' key={i} c={genre.color}>
+                                <Text size='xl' truncate='end'>
+                                    {genre.name}
+                                </Text>
+                                <Text size='lg' fw={500}>
+                                    {genre.value}%
+                                </Text>
+                            </Group>
+                        ))}
+                    </Stack>
+                </Stack>
+            )}
+        </Frame>
+    );
+}
+
+function Summary({ index, page_data }) {
+    const genres = page_data.top_genres.genres;
+
+    const genreTotal = Object.values(genres).reduce((acc, curr) => acc + curr, 0);
+    const genreData = Object.keys(genres)
+        .map((genre, index) => {
+            return {
+                name: genre,
+                value: ((genres[genre] / genreTotal) * 100).toFixed(0),
+                color: "hsl(" + 360 * (index / Object.keys(genres).length) + ", 90%, 70%",
+            };
+        })
+        .sort((a, b) => b.value - a.value);
+
+    return (
+        <Frame image_url=''>
+            <Stack c='white'>
+                <Stack justify='center' align='center' gap={0}>
+                    <Title order={1} ta='center'>
+                        The end!
+                    </Title>
+                    <Text size='lg' ta='center'>
+                        You have great taste!
+                    </Text>
+                </Stack>
+
+                <Divider />
+
+                <Stack gap='xl'>
+                    <Stack justify='start' align='center' gap='xs'>
+                        <Text size='xl' ta='center' fw={500}>
+                            Top track
+                        </Text>
+                        <Group gap='xs' align='center'>
+                            {/* <Avatar size='lg' radius={0} src={page_data.top_songs.tracks[0].album.images[0].url} /> */}
+                            <Text
+                                size='lg'
+                                ta='center'
+                                fw={700}
+                                style={{
+                                    fontSize: "1.5em",
+                                    lineHeight: "1em",
+                                }}
+                            >
+                                {page_data.top_songs.tracks[0].name}
+                            </Text>
+                        </Group>
+                    </Stack>
+
+                    <Stack justify='start' align='center' gap='xs'>
+                        <Text size='xl' ta='center' fw={500}>
+                            Top artist
+                        </Text>
+                        <Group gap='xs' align='center'>
+                            {/* <Avatar size='lg' radius={0} src={page_data.top_songs.tracks[0].album.images[0].url} /> */}
+                            <Text
+                                size='lg'
+                                ta='center'
+                                fw={700}
+                                style={{
+                                    fontSize: "1.5em",
+                                    lineHeight: "1em",
+                                }}
+                            >
+                                {page_data.top_artists.artists[0].name}
+                            </Text>
+                        </Group>
+                    </Stack>
+
+                    <Stack justify='start' align='center' gap='xs'>
+                        <Text size='xl' ta='center' fw={500}>
+                            Top genre
+                        </Text>
+                        <Group gap='xs' align='center'>
+                            <Text
+                                size='lg'
+                                ta='center'
+                                fw={700}
+                                style={{
+                                    fontSize: "1.5em",
+                                    lineHeight: "1em",
+                                }}
+                            >
+                                {genreData[0].name}
+                            </Text>
+                        </Group>
+                    </Stack>
+                </Stack>
+
+                <Group pos='absolute' bottom={10} gap='sm'>
+                    <FaMusic size={15} />
+                    <Text size='sm' ta='center'></Text>
+                </Group>
+            </Stack>
+        </Frame>
+    );
+}
+
+export { IntroPages, Summary, TopArtists, TopGenres, TopSongs };
