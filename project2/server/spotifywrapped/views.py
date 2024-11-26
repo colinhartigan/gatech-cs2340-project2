@@ -125,12 +125,10 @@ def create_story(request):
             genres[genre] += 1
 
     genres_sorted = sorted(genres.items(), key=lambda x: x[1], reverse=True)
-    genres_others = sum([x[1] for x in genres_sorted[5:]])
+    genres_others = sum([x[1] for x in genres_sorted[6:]])
 
-    genres_preview = {k: v for k, v in genres_sorted[:5]}
-    genres_preview["others"] = genres_others
-
-    genres_sanitized = {k: v for k, v in genres.items() if k in real_genres}
+    genres_preview = {k: v for k, v in genres_sorted[:6]}
+    genres_preview[f"others ({len(genres_sorted[6:])})"] = genres_others
 
     # get a song from the top sanitized genre
     genre_audio = None
