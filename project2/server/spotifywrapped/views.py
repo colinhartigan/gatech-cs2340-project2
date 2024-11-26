@@ -53,21 +53,14 @@ def create_story(request):
             {"error": "Invalid JSON data or missing 'timePeriod'"}, status=400
         )
 
-    # Use the Recommendations API to get random popular songs
-    # recommended_tracks = spotify.recommendations(
-    #     seed_genres=["pop", "rock", "hip-hop", "country"], limit=10
-    # )
     top_tracks = spotify.current_user_top_tracks(time_range=time_period, limit=50)
-
-    # Select a random track with a preview URL
-    recommended_intro_track = random.choice(
-        [track for track in top_tracks["items"] if track["preview_url"]]
-    )
 
     pages = {}
 
     pages["intro"] = {
-        "audio": recommended_intro_track,
+        "audio": random.choice(
+            [track for track in top_tracks["items"] if track["preview_url"]]
+        ),
         "user": spotify.me(),
         "time_period": time_period_humanized,
     }
@@ -100,7 +93,9 @@ def create_story(request):
         for artist in top_artists["items"][:5]:
             popular_tracks = spotify.artist_top_tracks(artist["id"])
             popular_track = (
-                popular_tracks["tracks"][0] if popular_tracks["tracks"] else None
+                random.choice(popular_tracks["tracks"])
+                if popular_tracks["tracks"]
+                else None
             )
 
             payload = artist
@@ -109,13 +104,7 @@ def create_story(request):
 
         pages["top_artists"] = {
             "artists": artists_data,
-            "audio": random.choice(
-                [
-                    artist["preview_song"]
-                    for artist in artists_data
-                    if artist["preview_song"]
-                ]
-            ),  # Random audio URL from popular tracks
+            "audio": artists_data[0]["preview_song"],
         }
 
     # Top Genres Page (Aggregated from top artists)
@@ -129,25 +118,25 @@ def create_story(request):
 
     genres_sanitized = {k: v for k, v in genres.items() if k in real_genres}
 
+    # get a song from the top sanitized genre
+    genre_audio = None
+    if genres_sanitized:
+        genre = max(genres_sanitized, key=genres_sanitized.get)
+        genre_audio = spotify.recommendations(seed_genres=[genre], limit=1)["tracks"][0]
+
     if genres:
-        # find a track from the top tracks with the genre
-        # top_genre = max(genres, key=genres.get)
-        # genre_tracks = []
-
-        # for artist in top_artists["items"]:
-        #     if top_genre in artist.get("genres", []):
-        #         genre_tracks.append()
-
-        # if genre_tracks:
-        #     genre_audio = random.choice(
-        #         [track for track in genre_tracks if track["preview_url"]]
-        #     )
 
         pages["top_genres"] = {
             "genres": genres,
             "sanitized_genres": genres_sanitized,
-            # "audio": genre_audio,
+            "audio": genre_audio,
         }
+
+    pages["summary"] = {
+        "audio": random.choice(
+            [track for track in top_tracks["items"] if track["preview_url"]]
+        )
+    }
 
     # Save story in the database
     start_date = None
@@ -279,11 +268,11 @@ def create_story_list(story_list, max_len):
 
     for n in range(min(len(story_list), max_len)):
         i = random.randint(0, min(len(story_list), max_len) - 1)
-        top_artists = story_list[i].pages[2]["data"]["artists"]
+        top_artists = story_list[i].pages["top_artists"]["artists"]
         artist_names = []
         for artist in top_artists:
             artist_names.append(artist["name"])
-        top_songs = story_list[i].pages[1]["data"]["tracks"]
+        top_songs = story_list[i].pages["top_songs"]["tracks"]
         cover = top_songs[random.randint(0, 4)]["album"]["images"][0]["url"]
         stories.append(
             {

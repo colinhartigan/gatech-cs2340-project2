@@ -1,6 +1,18 @@
 import { NavigationContext } from "@django-bridge/react";
-import { Box, Center, CloseButton, Group, MantineProvider, Progress, Stack, Text } from "@mantine/core";
+import {
+    ActionIcon,
+    Box,
+    Center,
+    CloseButton,
+    Group,
+    MantineProvider,
+    Menu,
+    Progress,
+    Stack,
+    Text,
+} from "@mantine/core";
 import { useContext, useEffect, useState } from "react";
+import { FaLink, FaShareFromSquare, FaTwitter } from "react-icons/fa6";
 import { IntroPages, Summary, TopArtists, TopGenres, TopSongs } from "../../components/StoryPages";
 
 export default function PlayerView({ story_data }) {
@@ -47,12 +59,45 @@ export default function PlayerView({ story_data }) {
                                 </Group>
                                 <Group justify='space-between' align='center' c='white'>
                                     <Text size='xl'>{story_data.intro.user.display_name}&apos;s wrap</Text>
-                                    <CloseButton
-                                        variant='transparent'
-                                        size='md'
-                                        onClick={() => navigate("/home")}
-                                        c='white'
-                                    />
+                                    <Group>
+                                        <Menu>
+                                            <Menu.Target>
+                                                <ActionIcon variant='transparent' size='md' c='white'>
+                                                    <FaShareFromSquare />
+                                                </ActionIcon>
+                                            </Menu.Target>
+                                            <Menu.Dropdown>
+                                                <Menu.Label>Share story</Menu.Label>
+                                                <Menu.Item
+                                                    leftSection={<FaLink />}
+                                                    onClick={() => {
+                                                        navigator.clipboard.writeText(window.location.href);
+                                                    }}
+                                                >
+                                                    Copy link
+                                                </Menu.Item>
+                                                <Menu.Item
+                                                    leftSection={<FaTwitter />}
+                                                    onClick={() => {
+                                                        const tweet = `Check out my Spotify wrapped story for the last ${story_data.intro.time_period}!\n\n
+                                                        ${window.location.href}`;
+                                                        window.open(
+                                                            `https://twitter.com/intent/tweet?text=${tweet}`,
+                                                            "_blank"
+                                                        );
+                                                    }}
+                                                >
+                                                    Twitter
+                                                </Menu.Item>
+                                            </Menu.Dropdown>
+                                        </Menu>
+                                        <CloseButton
+                                            variant='transparent'
+                                            size='md'
+                                            onClick={() => navigate("/home")}
+                                            c='white'
+                                        />
+                                    </Group>
                                 </Group>
                             </Stack>
                         </Center>
@@ -75,7 +120,7 @@ export default function PlayerView({ story_data }) {
                                 right={0}
                                 bottom={0}
                                 w='50%'
-                                onClick={() => setSlide((slide) => (slide < 8 ? slide + 1 : 8))}
+                                onClick={() => setSlide((slide) => (slide < 7 ? slide + 1 : 7))}
                                 style={{ zIndex: 50 }}
                             />
 

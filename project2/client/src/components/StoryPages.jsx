@@ -1,9 +1,9 @@
 import { Avatar, Box, Center, Divider, Group, Image, Stack, Text, Title } from "@mantine/core";
 import { useViewportSize } from "@mantine/hooks";
-import { FaMusic } from "react-icons/fa6";
+import { FaVolumeHigh } from "react-icons/fa6";
 import { Cell, Legend, Pie, PieChart } from "recharts";
 
-function Frame({ image_url, children }) {
+function Frame({ image_url, audio_data = null, children }) {
     return (
         <Box
             miw='100%'
@@ -32,6 +32,15 @@ function Frame({ image_url, children }) {
                 <Center w='100%' maw='800px' h='100%' mih='100%'>
                     {children}
                 </Center>
+
+                {audio_data && (
+                    <Group pos='absolute' bottom={10} gap='xs' align='center'>
+                        <FaVolumeHigh size={15} />
+                        <Text size='sm' ta='center'>
+                            {audio_data?.name} - {audio_data?.artists[0]?.name}
+                        </Text>
+                    </Group>
+                )}
             </Center>
         </Box>
     );
@@ -39,7 +48,7 @@ function Frame({ image_url, children }) {
 
 function IntroPages({ index, page_data }) {
     return (
-        <Frame image_url={page_data.audio.album.images[0].url}>
+        <Frame image_url={page_data.audio.album.images[0].url} audio_data={page_data.audio}>
             <Stack justify='center' align='center' gap='sm' c='white'>
                 <Title order={1} ta='center'>
                     {page_data.user.display_name}&apos;s listening wrapped
@@ -48,13 +57,6 @@ function IntroPages({ index, page_data }) {
                     for the last {page_data.time_period}
                 </Text>
             </Stack>
-
-            <Group pos='absolute' bottom={10} gap='sm'>
-                <FaMusic size={15} />
-                <Text size='sm' ta='center'>
-                    {page_data.audio.name} - {page_data.audio.artists[0].name}
-                </Text>
-            </Group>
         </Frame>
     );
 }
@@ -63,7 +65,7 @@ function TopSongs({ index, page_data }) {
     const top_song = page_data.tracks[0];
 
     return (
-        <Frame image_url={""}>
+        <Frame image_url={top_song.album.images[0].url}>
             {index == 0 && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Title order={1} ta='center'>
@@ -156,7 +158,7 @@ function TopArtists({ index, page_data }) {
     const top_artist = page_data.artists[0];
 
     return (
-        <Frame image_url={""}>
+        <Frame image_url={top_artist.images[0].url}>
             {index == 0 && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Title order={1} ta='center'>
@@ -212,6 +214,10 @@ function TopArtists({ index, page_data }) {
                                     <Text size='xl' truncate='end' lineClamp='2'>
                                         {artist.name}
                                     </Text>
+                                    <Group gap='xs'>
+                                        {/* <FaPeopleGroup /> */}
+                                        <Text size='md'>{artist.followers.total.toLocaleString()} followers</Text>
+                                    </Group>
                                 </Stack>
                             </Group>
                         ))}
@@ -407,11 +413,6 @@ function Summary({ index, page_data }) {
                         </Group>
                     </Stack>
                 </Stack>
-
-                <Group pos='absolute' bottom={10} gap='sm'>
-                    <FaMusic size={15} />
-                    <Text size='sm' ta='center'></Text>
-                </Group>
             </Stack>
         </Frame>
     );
