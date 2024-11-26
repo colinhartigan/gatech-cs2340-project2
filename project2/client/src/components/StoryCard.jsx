@@ -44,19 +44,26 @@ export default function StoryCard({ deletable = false, data }) {
                         <Image src={data.album_cover} height={160} alt='???' />
                     </Card.Section>
 
-                    <Stack justify='space-between' gap={0} mt='md'>
-                        <Text size='xl' fw={500} lh='1.2em' mb='sm'>
+                    <Stack justify='start' mt='md' h='100%' gap='sm'>
+                        <Text size='xl' fw={500} lh='1.2em'>
                             {data.user_name}'s {data.time_period} wrapped
                         </Text>
-                        <Text size='sm' c='dimmed' style={{ flexGrow: 1 }}>
+                        <Text size='sm' c='dimmed'>
                             {data.top_artists.map((artist, index) =>
                                 index < data.top_artists.length - 1 ? artist + ", " : artist
                             )}
                         </Text>
-                        <Group>
-                            <Text size='xs' c='dimmed' mt='md' style={{ flexGrow: 1 }}>
-                                {data.start_date}-{data.end_date}
-                            </Text>
+                        <Group
+                        // style={{
+                        //     flexGrow: 1,
+                        // }}
+                        >
+                            <Stack style={{ flexGrow: 1 }} c='dimmed' mt='sm' gap={0}>
+                                <Text size='xs'>
+                                    {data.start_date}-{data.end_date}
+                                </Text>
+                                <Text size='xs'>created on {data.created_at}</Text>
+                            </Stack>
                             {deletable && (
                                 <Anchor
                                     onClick={(e) => {

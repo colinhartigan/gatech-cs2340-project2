@@ -185,9 +185,9 @@ def home(request):
 
     user = SpotifyUser.objects.filter(id=request.session["user_id"]).first()
     me = get_from_url(user.refresh_token, "me")
-    story_list = Story.objects.filter(user_id=me["id"]).order_by('time_created')
+    story_list = Story.objects.filter(user_id=me["id"]).order_by("time_created")
     stories = create_story_list(story_list, 3)
-    other_story_list = Story.objects.exclude(user_id=me["id"]).order_by('time_created')
+    other_story_list = Story.objects.exclude(user_id=me["id"]).order_by("time_created")
     other_stories = create_story_list(other_story_list, 3)
 
     return Response(
@@ -279,7 +279,7 @@ def my_stories(request):
     user = SpotifyUser.objects.filter(id=request.session["user_id"]).first()
     me = get_from_url(user.refresh_token, "me")
 
-    story_list = Story.objects.filter(user_id=me["id"]).order_by('time_created')
+    story_list = Story.objects.filter(user_id=me["id"]).order_by("time_created")
     stories = create_story_list(story_list, 50)
 
     return Response(request, "me", {"user": me, "stories": stories})
@@ -305,6 +305,7 @@ def create_story_list(story_list, max_len):
                 "time_period": time_period,
                 "top_artists": artist_names,
                 "album_cover": cover,
+                "created_at": story_list[n].time_created.strftime("%m/%d/%Y"),
             }
         )
     return stories
