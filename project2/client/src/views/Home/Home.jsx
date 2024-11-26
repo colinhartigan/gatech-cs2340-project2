@@ -37,7 +37,7 @@ export default function HomeView({ user, stories, other_stories }) {
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
                                 {stories.map((story) => (
-                                    <StoryCard data={story} />
+                                    <StoryCard data={story} key={story.id} />
                                 ))}
                             </SimpleGrid>
                         </Stack>
@@ -47,7 +47,7 @@ export default function HomeView({ user, stories, other_stories }) {
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
                                 {other_stories.map((story) => (
-                                    <StoryCard data={story} />
+                                    <StoryCard data={story} key={story.id} />
                                 ))}
                             </SimpleGrid>
                         </Stack>

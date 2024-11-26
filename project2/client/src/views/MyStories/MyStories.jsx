@@ -14,7 +14,7 @@ export default function MyStoriesView({ user, stories }) {
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
                                 {stories.map((story) => (
-                                    <StoryCard data={story} deletable />
+                                    <StoryCard data={story} deletable key={story.id} />
                                 ))}
                             </SimpleGrid>
                         </Stack>

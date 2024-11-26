@@ -10,7 +10,7 @@ export default function StoryCard({ deletable = false, data }) {
 
     function confirm() {
         // delete story
-        fetch(`/api/story/delete/${id}`, {
+        fetch(`/api/story/delete/${data.id}`, {
             method: "GET",
         })
             .then((res) => res.json())
