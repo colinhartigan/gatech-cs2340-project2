@@ -14,6 +14,6 @@ class Story(models.Model):
     start_date = models.DateField(auto_now=False)
     end_date = models.DateField(auto_now=False)
     pages = models.JSONField()
-
+    time_created = models.DateTimeField(auto_now=True)
     def __str__(self):
         return f"Story by {self.user_id} from {self.start_date} to {self.end_date}"
