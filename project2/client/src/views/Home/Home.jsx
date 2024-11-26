@@ -36,11 +36,9 @@ export default function HomeView({ user, stories, other_stories }) {
                                 </Anchor>
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
-                                {
-                                    stories.map((story) => (
-                                        <StoryCard id={story.id} name={story.user_name} start_time={story.start_date} end_time={story.end_date} top_artists={story.top_artists} album_cover={story.album_cover} />
-                                    ))
-                                }
+                                {stories.map((story) => (
+                                    <StoryCard data={story} />
+                                ))}
                             </SimpleGrid>
                         </Stack>
                         <Stack>
@@ -48,11 +46,9 @@ export default function HomeView({ user, stories, other_stories }) {
                                 <Title order={1}>Other people's stories</Title>
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
-                                {
-                                    other_stories.map((story) => (
-                                        <StoryCard id={story.id} name={story.user_name} start_time={story.start_date} end_time={story.end_date} top_artists={story.top_artists} album_cover={story.album_cover} />
-                                    ))
-                                }
+                                {other_stories.map((story) => (
+                                    <StoryCard data={story} />
+                                ))}
                             </SimpleGrid>
                         </Stack>
                     </Stack>

@@ -1,9 +1,14 @@
 import { Avatar, Box, Center, Divider, Group, Image, Stack, Text, Title } from "@mantine/core";
 import { useViewportSize } from "@mantine/hooks";
+import { useEffect } from "react";
 import { FaVolumeHigh } from "react-icons/fa6";
 import { Cell, Legend, Pie, PieChart } from "recharts";
 
-function Frame({ image_url, audio_data = null, children }) {
+function Frame({ image_url, audio_data = null, setAudioUrl, children }) {
+    useEffect(() => {
+        setAudioUrl(audio_data?.preview_url);
+    }, [audio_data, setAudioUrl]);
+
     return (
         <Box
             miw='100%'
@@ -37,7 +42,7 @@ function Frame({ image_url, audio_data = null, children }) {
                     <Group pos='absolute' bottom={10} gap='xs' align='center'>
                         <FaVolumeHigh size={15} />
                         <Text size='sm' ta='center'>
-                            {audio_data?.name} - {audio_data?.artists[0]?.name}
+                            {audio_data?.artists[0]?.name} - {audio_data?.name}
                         </Text>
                     </Group>
                 )}
@@ -46,9 +51,9 @@ function Frame({ image_url, audio_data = null, children }) {
     );
 }
 
-function IntroPages({ index, page_data }) {
+function IntroPages({ index, page_data, setAudioUrl }) {
     return (
-        <Frame image_url={page_data.audio.album.images[0].url} audio_data={page_data.audio}>
+        <Frame image_url={page_data.audio.album.images[0].url} audio_data={page_data.audio} setAudioUrl={setAudioUrl}>
             <Stack justify='center' align='center' gap='sm' c='white'>
                 <Title order={1} ta='center'>
                     {page_data.user.display_name}&apos;s listening wrapped
@@ -61,17 +66,17 @@ function IntroPages({ index, page_data }) {
     );
 }
 
-function TopSongs({ index, page_data }) {
+function TopSongs({ index, page_data, setAudioUrl }) {
     const top_song = page_data.tracks[0];
 
     return (
-        <Frame image_url={top_song.album.images[0].url}>
+        <Frame image_url={top_song.album.images[0].url} audio_data={page_data.audio} setAudioUrl={setAudioUrl}>
             {index == 0 && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Title order={1} ta='center'>
                         Top track
                     </Title>
-                    <Image src={top_song.album.images[0].url} w='80%' maw='600px' h='auto'></Image>
+                    <Image src={top_song.album.images[0].url} w='80%' maw='600px' h='auto' radius='sm'></Image>
 
                     <Stack gap='xs' align='center'>
                         <Text
@@ -129,7 +134,7 @@ function TopSongs({ index, page_data }) {
                                     overflow: "hidden",
                                 }}
                             >
-                                <Avatar radius={0} size='lg' src={track.album.images[0].url} />
+                                <Avatar radius='sm' size='lg' src={track.album.images[0].url} />
                                 <Stack gap={0} w='100%' maw='100%'>
                                     <Text
                                         size='xl'
@@ -154,11 +159,11 @@ function TopSongs({ index, page_data }) {
     );
 }
 
-function TopArtists({ index, page_data }) {
+function TopArtists({ index, page_data, setAudioUrl }) {
     const top_artist = page_data.artists[0];
 
     return (
-        <Frame image_url={top_artist.images[0].url}>
+        <Frame image_url={top_artist.images[0].url} setAudioUrl={setAudioUrl} audio_data={page_data.audio}>
             {index == 0 && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Title order={1} ta='center'>
@@ -228,7 +233,7 @@ function TopArtists({ index, page_data }) {
     );
 }
 
-function TopGenres({ index, page_data }) {
+function TopGenres({ index, page_data, setAudioUrl }) {
     const sanitizedGenres = page_data.sanitized_genres;
     const genres = page_data.genres;
 
@@ -256,7 +261,7 @@ function TopGenres({ index, page_data }) {
     const { width: viewportWidth } = useViewportSize();
 
     return (
-        <Frame image_url={""}>
+        <Frame image_url={page_data.audio.album.images[0].url} setAudioUrl={setAudioUrl} audio_data={page_data.audio}>
             {index == 0 && sanitizedGenres && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Stack justify='center' align='center' gap={0}>
@@ -325,7 +330,7 @@ function TopGenres({ index, page_data }) {
     );
 }
 
-function Summary({ index, page_data }) {
+function Summary({ index, page_data, setAudioUrl }) {
     const genres = page_data.top_genres.genres;
 
     const genreTotal = Object.values(genres).reduce((acc, curr) => acc + curr, 0);
@@ -340,7 +345,11 @@ function Summary({ index, page_data }) {
         .sort((a, b) => b.value - a.value);
 
     return (
-        <Frame image_url=''>
+        <Frame
+            image_url={page_data.summary.audio.album.images[0].url}
+            setAudioUrl={setAudioUrl}
+            audio_data={page_data.summary.audio}
+        >
             <Stack c='white'>
                 <Stack justify='center' align='center' gap={0}>
                     <Title order={1} ta='center'>

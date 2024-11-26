@@ -11,7 +11,7 @@ import {
     Stack,
     Text,
 } from "@mantine/core";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { FaLink, FaShareFromSquare, FaTwitter } from "react-icons/fa6";
 import { IntroPages, Summary, TopArtists, TopGenres, TopSongs } from "../../components/StoryPages";
 
@@ -20,19 +20,29 @@ export default function PlayerView({ story_data }) {
 
     const [slide, setSlide] = useState(0);
 
-    const [audioPlaying, setAudioPlaying] = useState(false);
-    const [audioUrl, setAudioUrl] = useState(
-        "https://p.scdn.co/mp3-preview/c7a9400a625e16063428d401f86010ee05ca2ca1?cid=cfe923b2d660439caf2b557b21f31221"
-    );
-    const [audioPlayer, setAudioPlayer] = useState(new Audio(audioUrl));
+    const [audioPlaying, setAudioPlaying] = useState(true);
+    const [audioUrl, setAudioUrl] = useState("");
+    const audioPlayer = useRef();
 
     useEffect(() => {
-        if (audioPlaying) audioPlayer.play();
+        if (audioPlaying && audioPlayer.current) audioPlayer.current.play();
     }, [audioPlaying, audioPlayer]);
 
     useEffect(() => {
         console.log(story_data);
     }, [story_data]);
+
+    useEffect(() => {
+        if (audioUrl) {
+            audioPlayer.current = new Audio(audioUrl);
+            audioPlayer.current.play();
+            // enable looping for the player
+            audioPlayer.current.loop = true;
+        }
+        return () => {
+            if (audioPlayer.current) audioPlayer.current.pause();
+        };
+    }, [audioUrl]);
 
     return (
         // force dark mode on this page only
@@ -126,17 +136,31 @@ export default function PlayerView({ story_data }) {
 
                             {/* slide container */}
                             <Box mih='100%' w='100%' h='100%'>
-                                {slide === 0 && <IntroPages page_data={story_data.intro} />}
+                                {slide === 0 && <IntroPages page_data={story_data.intro} setAudioUrl={setAudioUrl} />}
                                 {[1, 2].includes(slide) && (
-                                    <TopSongs index={slide - 1} page_data={story_data.top_songs} />
+                                    <TopSongs
+                                        index={slide - 1}
+                                        page_data={story_data.top_songs}
+                                        setAudioUrl={setAudioUrl}
+                                    />
                                 )}
                                 {[3, 4].includes(slide) && (
-                                    <TopArtists index={slide - 3} page_data={story_data.top_artists} />
+                                    <TopArtists
+                                        index={slide - 3}
+                                        page_data={story_data.top_artists}
+                                        setAudioUrl={setAudioUrl}
+                                    />
                                 )}
                                 {[5, 6].includes(slide) && (
-                                    <TopGenres index={slide - 5} page_data={story_data.top_genres} />
+                                    <TopGenres
+                                        index={slide - 5}
+                                        page_data={story_data.top_genres}
+                                        setAudioUrl={setAudioUrl}
+                                    />
                                 )}
-                                {slide === 7 && <Summary index={slide - 8} page_data={story_data} />}
+                                {slide === 7 && (
+                                    <Summary index={slide - 8} page_data={story_data} setAudioUrl={setAudioUrl} />
+                                )}
                             </Box>
                         </Box>
                     </Box>

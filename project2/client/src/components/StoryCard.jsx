@@ -1,29 +1,78 @@
 import { NavigationContext } from "@django-bridge/react";
+import { Anchor, Button, Card, Group, Image, Modal, Stack, Text } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { useContext } from "react";
-import { Anchor,Card, Image, Stack, Text } from "@mantine/core";
 
-export default function StoryCard({ id=1234, name="blank", start_time="Nov 12, 2024", end_time="Nov 13 2024", top_artists=["Chamillionaire"], album_cover='https://i.scdn.co/image/ab67616d0000b27319986d609c547bbc6a4398d5' }) {
-    const { navigate } = useContext(NavigationContext)
-    
+export default function StoryCard({ deletable = false, data }) {
+    const { navigate } = useContext(NavigationContext);
+
+    const [confirmOpened, { open: onConfirmOpen, close, toggle }] = useDisclosure();
+
+    function confirm() {
+        // delete story
+        fetch(`/api/story/delete/${id}`, {
+            method: "GET",
+        })
+            .then((res) => res.json())
+            .then(() => {
+                navigate("/me");
+            });
+        close();
+    }
+
     return (
-        <Card shadow='sm' padding='lg' radius='md' withBorder component='a'>
-            <Anchor onClick={() => {navigate(`/play/${id}`);}}>
-            <Card.Section>
-                <Image src={album_cover} height={160} alt='???' />
-            </Card.Section>
+        <>
+            <Modal opened={confirmOpened} onClose={close} title='Delete story' size='sm' withCloseButton={false}>
+                <Stack gap='md'>
+                    <Text>Are you sure you want to delete this story? This action cannot be undone.</Text>
+                    <Group w='100%' justify='end'>
+                        <Button onClick={close}>Cancel</Button>
+                        <Button onClick={confirm} color='red'>
+                            Delete
+                        </Button>
+                    </Group>
+                </Stack>
+            </Modal>
+            <Card shadow='sm' padding='lg' radius='md' withBorder>
+                <Anchor
+                    underline='never'
+                    onClick={() => {
+                        navigate(`/play/${data.id}`);
+                    }}
+                >
+                    <Card.Section>
+                        <Image src={data.album_cover} height={160} alt='???' />
+                    </Card.Section>
 
-            <Stack justify='space-between' gap={0} mt='md'>
-                <Text size='xl' fw={500} lh='1.2em' mb='sm'>
-                    {name}'s wrapped
-                </Text>
-                <Text size='sm' c='dimmed' style={{ flexGrow: 1 }}>
-                    {top_artists.map((artist, index) => (index < top_artists.length-1 ? (artist + ", ") : artist))}..
-                </Text>
-                <Text size='xs' c='dimmed' mt='md'>
-                    {start_time}-{end_time}
-                </Text>
-            </Stack>
-            </Anchor>
-        </Card>
+                    <Stack justify='space-between' gap={0} mt='md'>
+                        <Text size='xl' fw={500} lh='1.2em' mb='sm'>
+                            {data.user_name}'s {data.time_period} wrapped
+                        </Text>
+                        <Text size='sm' c='dimmed' style={{ flexGrow: 1 }}>
+                            {data.top_artists.map((artist, index) =>
+                                index < data.top_artists.length - 1 ? artist + ", " : artist
+                            )}
+                        </Text>
+                        <Group>
+                            <Text size='xs' c='dimmed' mt='md' style={{ flexGrow: 1 }}>
+                                {data.start_date}-{data.end_date}
+                            </Text>
+                            {deletable && (
+                                <Anchor
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onConfirmOpen();
+                                    }}
+                                >
+                                    <Text size='xs' c='red' mt='md'>
+                                        Delete
+                                    </Text>
+                                </Anchor>
+                            )}
+                        </Group>
+                    </Stack>
+                </Anchor>
+            </Card>
+        </>
     );
 }

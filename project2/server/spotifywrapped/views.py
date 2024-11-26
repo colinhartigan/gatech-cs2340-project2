@@ -4,7 +4,6 @@ import random
 from datetime import date, datetime, timedelta
 from urllib.parse import parse_qs, urlencode, urlparse
 
-import spotipy
 from django.contrib import messages
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponseBadRequest, HttpResponseNotFound, JsonResponse
@@ -68,14 +67,10 @@ def create_story(request):
 
     # Top Songs Page
     if top_tracks["items"]:
-        # Randomly select an audio URL from the top songs
-        top_songs_audio = random.choice(
-            [track for track in top_tracks["items"] if track["preview_url"]]
-        )
 
         payload = {
             "tracks": [],
-            "audio": top_songs_audio,
+            "audio": {},
         }
 
         for track in top_tracks["items"][:5]:
@@ -89,6 +84,7 @@ def create_story(request):
             ]
             payload["tracks"].append(track_data)
 
+        payload["audio"] = top_tracks["items"][0]
         pages["top_songs"] = payload
 
     # Top Artists Page
@@ -139,7 +135,6 @@ def create_story(request):
         )["tracks"][0]
 
     if genres:
-
         pages["top_genres"] = {
             "genres": genres,
             "sanitized_genres": genres_sanitized,
@@ -294,6 +289,7 @@ def create_story_list(story_list, max_len):
 
     for n in range(min(len(story_list), max_len)):
         i = random.randint(0, min(len(story_list), max_len) - 1)
+        time_period = story_list[i].pages["intro"]["time_period"]
         top_artists = story_list[i].pages["top_artists"]["artists"]
         artist_names = []
         for artist in top_artists:
@@ -307,8 +303,31 @@ def create_story_list(story_list, max_len):
                 "user_name": story_list[i].user_name,
                 "start_date": story_list[i].start_date.strftime("%m/%d/%Y"),
                 "end_date": story_list[i].end_date.strftime("%m/%d/%Y"),
+                "time_period": time_period,
                 "top_artists": artist_names,
                 "album_cover": cover,
             }
         )
     return stories
+
+
+def delete_story(request, story_id):
+    try:
+        request.session["user_id"]
+    except Exception:
+        return HttpResponseRedirect("/")
+
+    user = SpotifyUser.objects.filter(id=request.session["user_id"]).first()
+    me = get_from_url(user.refresh_token, "me")
+
+    try:
+        story = Story.objects.filter(id=story_id).first()
+        if story is None:
+            raise Exception("No such story")
+        if story.user_id != me["id"]:
+            raise Exception("Not authorized to delete this story")
+        story.delete()
+    except Exception:
+        return JsonResponse({"error": "Story not found"})
+
+    return JsonResponse({"message": "Story deleted"})
