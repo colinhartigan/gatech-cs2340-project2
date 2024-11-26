@@ -234,15 +234,15 @@ function TopArtists({ index, page_data, setAudioUrl }) {
 }
 
 function TopGenres({ index, page_data, setAudioUrl }) {
-    const sanitizedGenres = page_data.sanitized_genres;
+    const preview = page_data.preview;
     const genres = page_data.genres;
 
-    const sanitizedGenreData = Object.keys(sanitizedGenres)
+    const genrePreviewData = Object.keys(preview)
         .map((genre, index) => {
             return {
                 name: genre,
-                value: sanitizedGenres[genre],
-                color: "hsl(" + 360 * (index / Object.keys(sanitizedGenres).length) + ", 90%, 70%",
+                value: preview[genre],
+                color: "hsl(" + 360 * (index / Object.keys(preview).length) + ", 90%, 70%",
             };
         })
         .sort((a, b) => b.value - a.value);
@@ -262,7 +262,7 @@ function TopGenres({ index, page_data, setAudioUrl }) {
 
     return (
         <Frame image_url={page_data.audio.album.images[0].url} setAudioUrl={setAudioUrl} audio_data={page_data.audio}>
-            {index == 0 && sanitizedGenres && (
+            {index == 0 && genrePreviewData && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Stack justify='center' align='center' gap={0}>
                         <Title order={1} ta='center'>
@@ -278,13 +278,13 @@ function TopGenres({ index, page_data, setAudioUrl }) {
                             position: "relative",
                         }}
                     >
-                        <Pie data={sanitizedGenreData} dataKey='value' nameKey='name'>
-                            {sanitizedGenreData.map((entry, index) => (
+                        <Pie data={genrePreviewData} dataKey='value' nameKey='name'>
+                            {genrePreviewData.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={entry.color} strokeOpacity='50%' />
                             ))}
                         </Pie>
                         <Legend
-                            payload={sanitizedGenreData.map((genre) => {
+                            payload={genrePreviewData.map((genre) => {
                                 return {
                                     value: genre.name,
                                     type: "circle",

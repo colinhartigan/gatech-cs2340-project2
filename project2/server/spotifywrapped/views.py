@@ -89,9 +89,9 @@ def create_story(request):
 
     # Top Artists Page
     top_artists = get_from_url(
-        user.refresh_token, f"me/top/artists?time_range={time_period}&limit=5"
+        user.refresh_token, f"me/top/artists?time_range={time_period}&limit=50"
     )
-    if top_artists["items"]:
+    if top_artists["items"][:5]:
         # Get a popular track for each artist
         artists_data = []
         for artist in top_artists["items"][:5]:
@@ -124,20 +124,34 @@ def create_story(request):
                 genres[genre] = 0
             genres[genre] += 1
 
+    genres_sorted = sorted(genres.items(), key=lambda x: x[1], reverse=True)
+    genres_others = sum([x[1] for x in genres_sorted[5:]])
+
+    genres_preview = {k: v for k, v in genres_sorted[:5]}
+    genres_preview["others"] = genres_others
+
     genres_sanitized = {k: v for k, v in genres.items() if k in real_genres}
 
     # get a song from the top sanitized genre
     genre_audio = None
-    if genres_sanitized:
-        genre = max(genres_sanitized, key=genres_sanitized.get)
-        genre_audio = get_from_url(
-            user.refresh_token, f"recommendations?seed_genres={genre}&limit=1"
-        )["tracks"][0]
+
+    # get a song from the top genre from the user's top artists
+    for artist in top_artists["items"]:
+        if genres_sorted[0][0] in artist.get("genres", []):
+            popular_tracks = get_from_url(
+                user.refresh_token, f"artists/{artist['id']}/top-tracks"
+            )
+            genre_audio = (
+                random.choice(popular_tracks["tracks"])
+                if popular_tracks["tracks"]
+                else None
+            )
+            break
 
     if genres:
         pages["top_genres"] = {
             "genres": genres,
-            "sanitized_genres": genres_sanitized,
+            "preview": genres_preview,
             "audio": genre_audio,
         }
 
@@ -287,7 +301,7 @@ def my_stories(request):
 
 def create_story_list(story_list, max_len):
     stories = []
-    for n in reversed(range(min(len(story_list), max_len))):
+    for n in range(len(story_list) - 1, max(-1, len(story_list) - 1 - max_len), -1):
         time_period = story_list[n].pages["intro"]["time_period"]
         top_artists = story_list[n].pages["top_artists"]["artists"]
         artist_names = []
