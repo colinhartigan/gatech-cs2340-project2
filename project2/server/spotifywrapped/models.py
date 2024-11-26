@@ -3,6 +3,10 @@ from django.db import models
 
 # Create your models here.
 
+class SpotifyUser(models.Model):
+    user_code = models.CharField(max_length=100)
+    refresh_token = models.CharField(max_length=100)
+
 
 class Story(models.Model):
     user_id = models.CharField(max_length=60)
