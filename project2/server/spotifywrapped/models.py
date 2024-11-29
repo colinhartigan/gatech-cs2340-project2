@@ -5,8 +5,8 @@ from django.db import models
 
 
 class SpotifyUser(models.Model):
-    user_code = models.CharField(max_length=150)
-    refresh_token = models.CharField(max_length=150)
+    user_code = models.CharField(max_length=350)
+    refresh_token = models.CharField(max_length=350)
 
 
 class Story(models.Model):

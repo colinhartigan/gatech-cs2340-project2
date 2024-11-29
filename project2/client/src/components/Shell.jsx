@@ -12,7 +12,7 @@ import {
     useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { FaArrowRightFromBracket, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
 import StoryCreator from "./StoryCreator";
 
@@ -26,6 +26,10 @@ export default function Shell({ user, children }) {
     const [creatorOpened, { open: openCreator, close: closeCreator }] = useDisclosure();
 
     const currentUrl = window.location.pathname;
+
+    useEffect(() => {
+        setColorScheme(colorScheme);
+    }, [colorScheme, setColorScheme]);
 
     return (
         <>

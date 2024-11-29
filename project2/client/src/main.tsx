@@ -2,7 +2,7 @@ import * as DjangoBridge from "@django-bridge/react";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import { createTheme, MantineProvider } from "@mantine/core";
+import { ColorSchemeScript, createTheme, MantineProvider } from "@mantine/core";
 import "@mantine/core/styles.css";
 import FieldDef from "./adapters/Field";
 import FormDef from "./adapters/Form";
@@ -13,8 +13,8 @@ import { CSRFTokenContext } from "./contexts";
 import AccountView from "./views/Account/Account";
 import HomeView from "./views/Home/Home";
 import LandingView from "./views/Landing/Landing";
-import PlayerView from "./views/StoryPlayer/Player";
 import MyStoriesView from "./views/MyStories/MyStories";
+import PlayerView from "./views/StoryPlayer/Player";
 
 const config = new DjangoBridge.Config();
 
@@ -56,6 +56,7 @@ ReactDOM.createRoot(rootElement!).render(
                 rel='stylesheet'
             />
         </head>
+        <ColorSchemeScript />
         <MantineProvider theme={theme}>
             <DjangoBridge.App config={config} initialResponse={initialResponse} />
         </MantineProvider>
