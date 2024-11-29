@@ -58,9 +58,7 @@ def create_story(request):
     pages = {}
 
     pages["intro"] = {
-        "audio": random.choice(
-            [track for track in top_tracks["items"] if track["preview_url"]]
-        ),
+        "audio": random.choice([track for track in top_tracks["items"]]),
         "user": me,
         "time_period": time_period_humanized,
     }
@@ -84,7 +82,7 @@ def create_story(request):
             ]
             payload["tracks"].append(track_data)
 
-        payload["audio"] = top_tracks["items"][0]
+        # payload["audio"] = top_tracks["items"][0]
         pages["top_songs"] = payload
 
     # Top Artists Page
@@ -115,9 +113,9 @@ def create_story(request):
 
     # Top Genres Page (Aggregated from top artists)
     genres = {}
-    real_genres = get_from_url(
-        user.refresh_token, "recommendations/available-genre-seeds"
-    )["genres"]
+    # real_genres = get_from_url(
+    #     user.refresh_token, "recommendations/available-genre-seeds"
+    # )["genres"]
     for artist in top_artists["items"]:
         for genre in artist.get("genres", []):
             if not genres.get(genre):
@@ -154,9 +152,7 @@ def create_story(request):
         }
 
     pages["summary"] = {
-        "audio": random.choice(
-            [track for track in top_tracks["items"] if track["preview_url"]]
-        )
+        "audio": random.choice([track for track in top_tracks["items"]])
     }
 
     # Save story in the database

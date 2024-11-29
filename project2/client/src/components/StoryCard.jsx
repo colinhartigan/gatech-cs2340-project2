@@ -44,7 +44,7 @@ export default function StoryCard({ deletable = false, data }) {
                         <Image src={data.album_cover} height={160} alt='???' />
                     </Card.Section>
 
-                    <Stack justify='start' mt='md' h='100%' gap='sm'>
+                    <Stack justify='start' mt='md' h='auto' gap='sm'>
                         <Text size='xl' fw={500} lh='1.2em'>
                             {data.user_name}'s {data.time_period} wrapped
                         </Text>
@@ -58,7 +58,7 @@ export default function StoryCard({ deletable = false, data }) {
                         //     flexGrow: 1,
                         // }}
                         >
-                            <Stack style={{ flexGrow: 1 }} c='dimmed' mt='sm' gap={0}>
+                            <Stack style={{ flexGrow: 1 }} c='dimmed' mt='sm' gap={0} justify='end'>
                                 <Text size='xs'>
                                     {data.start_date}-{data.end_date}
                                 </Text>

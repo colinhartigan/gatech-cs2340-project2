@@ -1,13 +1,12 @@
 import { Avatar, Box, Center, Divider, Group, Image, Stack, Text, Title } from "@mantine/core";
 import { useViewportSize } from "@mantine/hooks";
-import { useEffect } from "react";
 import { FaVolumeHigh } from "react-icons/fa6";
 import { Cell, Legend, Pie, PieChart } from "recharts";
 
 function Frame({ image_url, audio_data = null, setAudioUrl, children }) {
-    useEffect(() => {
-        setAudioUrl(audio_data?.preview_url);
-    }, [audio_data, setAudioUrl]);
+    // useEffect(() => {
+    //     setAudioUrl(audio_data?.preview_url);
+    // }, [audio_data, setAudioUrl]);
 
     return (
         <Box
@@ -53,7 +52,7 @@ function Frame({ image_url, audio_data = null, setAudioUrl, children }) {
 
 function IntroPages({ index, page_data, setAudioUrl }) {
     return (
-        <Frame image_url={page_data.audio.album.images[0].url} audio_data={page_data.audio} setAudioUrl={setAudioUrl}>
+        <Frame image_url={page_data.audio.album.images[0].url} setAudioUrl={setAudioUrl}>
             <Stack justify='center' align='center' gap='sm' c='white'>
                 <Title order={1} ta='center'>
                     {page_data.user.display_name}&apos;s listening wrapped
@@ -70,7 +69,7 @@ function TopSongs({ index, page_data, setAudioUrl }) {
     const top_song = page_data.tracks[0];
 
     return (
-        <Frame image_url={top_song.album.images[0].url} audio_data={page_data.audio} setAudioUrl={setAudioUrl}>
+        <Frame image_url={top_song.album.images[0].url} setAudioUrl={setAudioUrl}>
             {index == 0 && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Title order={1} ta='center'>
@@ -163,7 +162,7 @@ function TopArtists({ index, page_data, setAudioUrl }) {
     const top_artist = page_data.artists[0];
 
     return (
-        <Frame image_url={top_artist.images[0].url} setAudioUrl={setAudioUrl} audio_data={page_data.audio}>
+        <Frame image_url={top_artist.images[0].url} setAudioUrl={setAudioUrl}>
             {index == 0 && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Title order={1} ta='center'>
@@ -261,7 +260,7 @@ function TopGenres({ index, page_data, setAudioUrl }) {
     const { width: viewportWidth } = useViewportSize();
 
     return (
-        <Frame image_url={page_data.audio.album.images[0].url} setAudioUrl={setAudioUrl} audio_data={page_data.audio}>
+        <Frame image_url={page_data.audio.album.images[0].url} setAudioUrl={setAudioUrl}>
             {index == 0 && genrePreviewData && (
                 <Stack justify='center' align='center' gap='md' c='white'>
                     <Stack justify='center' align='center' gap={0}>
@@ -345,11 +344,7 @@ function Summary({ index, page_data, setAudioUrl }) {
         .sort((a, b) => b.value - a.value);
 
     return (
-        <Frame
-            image_url={page_data.summary.audio.album.images[0].url}
-            setAudioUrl={setAudioUrl}
-            audio_data={page_data.summary.audio}
-        >
+        <Frame image_url={page_data.summary.audio.album.images[0].url} setAudioUrl={setAudioUrl}>
             <Stack c='white'>
                 <Stack justify='center' align='center' gap={0}>
                     <Title order={1} ta='center'>
