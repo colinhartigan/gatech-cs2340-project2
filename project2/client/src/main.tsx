@@ -14,6 +14,7 @@ import AccountView from "./views/Account/Account";
 import HomeView from "./views/Home/Home";
 import LandingView from "./views/Landing/Landing";
 import PlayerView from "./views/StoryPlayer/Player";
+import MyStoriesView from "./views/MyStories/MyStories";
 
 const config = new DjangoBridge.Config();
 
@@ -22,6 +23,7 @@ config.addView("landing_page", LandingView);
 config.addView("home", HomeView);
 config.addView("play", PlayerView);
 config.addView("account", AccountView);
+config.addView("me", MyStoriesView);
 
 // Add your context providers here
 config.addContextProvider("csrf_token", CSRFTokenContext);

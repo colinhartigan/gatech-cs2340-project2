@@ -12,7 +12,7 @@ import {
     useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { FaArrowRightFromBracket, FaGear, FaMoon, FaSpotify, FaSun } from "react-icons/fa6";
 import StoryCreator from "./StoryCreator";
 
@@ -25,10 +25,7 @@ export default function Shell({ user, children }) {
     const [menuOpened, { toggle: toggleMenu }] = useDisclosure();
     const [creatorOpened, { open: openCreator, close: closeCreator }] = useDisclosure();
 
-    useEffect(() => {
-        console.log("username");
-        console.log(user);
-    }, [user]);
+    const currentUrl = window.location.pathname;
 
     return (
         <>
@@ -58,17 +55,19 @@ export default function Shell({ user, children }) {
                     <NavLink
                         onClick={() => navigate("/home")}
                         label='Home'
-                        active
+                        active={currentUrl === "/home"}
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <NavLink
                         onClick={openCreator}
                         label='Create a story'
+                        active={creatorOpened}
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <NavLink
                         onClick={() => navigate("/me")}
                         label='Your stories'
+                        active={currentUrl === "/me"}
                         // leftSection={< size="1rem" stroke={1.5} />}
                     />
                     <Space style={{ flexGrow: 1 }} />
@@ -83,6 +82,7 @@ export default function Shell({ user, children }) {
                             <NavLink
                                 label={user.display_name}
                                 leftSection={<Avatar src={user?.images[0]?.url || null} size='xs' />}
+                                active={currentUrl === "/account"}
                             />
                         </Menu.Target>
                         <Menu.Dropdown>

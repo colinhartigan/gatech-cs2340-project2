@@ -5,7 +5,7 @@ import { FaArrowRight } from "react-icons/fa6";
 import Shell from "../../components/Shell";
 import StoryCard from "../../components/StoryCard";
 
-export default function HomeView({ user }) {
+export default function HomeView({ user, stories, other_stories }) {
     const { navigate } = useContext(NavigationContext);
 
     useEffect(() => {
@@ -36,9 +36,19 @@ export default function HomeView({ user }) {
                                 </Anchor>
                             </Group>
                             <SimpleGrid cols={{ base: 1, md: 3 }}>
-                                <StoryCard />
-                                <StoryCard />
-                                <StoryCard />
+                                {stories.map((story) => (
+                                    <StoryCard data={story} key={story.id} />
+                                ))}
+                            </SimpleGrid>
+                        </Stack>
+                        <Stack>
+                            <Group justify='space-between'>
+                                <Title order={1}>Other people's stories</Title>
+                            </Group>
+                            <SimpleGrid cols={{ base: 1, md: 3 }}>
+                                {other_stories.map((story) => (
+                                    <StoryCard data={story} key={story.id} />
+                                ))}
                             </SimpleGrid>
                         </Stack>
                     </Stack>

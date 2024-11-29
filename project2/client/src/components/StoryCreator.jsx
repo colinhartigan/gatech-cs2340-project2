@@ -41,7 +41,9 @@ export default function StoryCreator({ open, onClose }) {
                         <Text>
                             Create a wrapped story to see your listening history over the past year, month, or week
                         </Text>
+
                         <SegmentedControl
+                            hiddenFrom='xs'
                             onChange={(value) => {
                                 form.setFieldValue("timePeriod", value);
                             }}
@@ -52,7 +54,24 @@ export default function StoryCreator({ open, onClose }) {
                                 { value: "short_term", label: "Past month" },
                             ]}
                             size='lg'
-                        ></SegmentedControl>
+                            orientation='vertical'
+                            w='100%'
+                        />
+
+                        {/* desktop */}
+                        <SegmentedControl
+                            visibleFrom='xs'
+                            onChange={(value) => {
+                                form.setFieldValue("timePeriod", value);
+                            }}
+                            value={form.values.timePeriod}
+                            data={[
+                                { value: "long_term", label: "Past year" },
+                                { value: "medium_term", label: "Past 6 months" },
+                                { value: "short_term", label: "Past month" },
+                            ]}
+                            size='lg'
+                        />
 
                         <Group justify='center' mt='md' w='100%'>
                             <Button type='submit' w='100%' size='lg' loading={loading}>
