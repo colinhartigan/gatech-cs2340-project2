@@ -41,24 +41,6 @@ python manage.py runserver
 
 1. merge changes to `main`
 
-2. build the client (only need to do if there are changes to the client)
-
-    ```
-    cd project2/client
-    npm run build
-    ```
-
-3. prepare the server
-
-    set `DEBUG = False` in `server/project2/settings.py`
-
-    then, run the production server locally to verify everything works
-
-    ```
-    cd project2/server
-    python -m gunicorn project2.asgi:application -k uvicorn.workers.UvicornWorker
-    ```
-
-4. merge `main` to `prod`
+2. merge `main` to `prod`. make sure you don't edit `settings.py` on `prod`, it has settings specific to the production environment.
 
 the deployment might take a few minutes to complete. make sure you set `DEBUG = True` when you continue working on stuff
