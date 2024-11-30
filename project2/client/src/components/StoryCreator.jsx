@@ -39,7 +39,7 @@ export default function StoryCreator({ open, onClose }) {
                 >
                     <Stack>
                         <Text>
-                            Create a wrapped story to see your listening history over the past year, month, or week
+                            Create a wrapped story to see your listening history over the past year, 6 months, or month.
                         </Text>
 
                         <SegmentedControl
